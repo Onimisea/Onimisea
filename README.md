@@ -40,3 +40,5 @@ the production branch to `main`. Disable preview builds.
 | Deploy command | `npm run deploy:production --workspace home` |
 
 The deploy command compiles Home with Vinext and uploads the prebuilt Worker.
+After pushing to `main`, check the Workers Builds result on the GitHub commit and
+confirm that both production hostnames serve the Home app.
