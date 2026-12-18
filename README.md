@@ -28,8 +28,8 @@ For each app, link its `public/icons` directory to that folder and use
 
 ## Production deployment
 
-The Home app deploys to `onimisea.com` through Cloudflare Workers Builds.
-Connect the `onimisea-home-production` Worker to `Onimisea/Onimisea` and set
+The Home app deploys to `onimisea.com` and `www.onimisea.com` through Cloudflare
+Workers Builds. Connect the existing `onimisea-marketing` Worker to `Onimisea/Onimisea` and set
 the production branch to `main`. Disable preview builds.
 
 | Workers Builds setting | Value |
