@@ -4,7 +4,10 @@ import { ProductsSection } from "@/components/products-section"
 import { BlogSection } from "@/components/blog-section"
 import { AboutCopy } from "@/components/about-copy"
 import { HomepageTrailProgress } from "@/components/homepage-trail-progress"
-import { HomepageTrailTurn } from "@/components/homepage-trail-turn"
+import {
+  HomepageTrailCurve,
+  HomepageTrailTurn,
+} from "@/components/homepage-trail-turn"
 import type { Metadata } from "next"
 import Image from "next/image"
 
@@ -28,7 +31,9 @@ export default function Page() {
           aria-hidden="true"
           data-trail-part="hero"
           className={trail.heroLead}
-        />
+        >
+          <HomepageTrailCurve shape="hero" />
+        </div>
         <div className="relative site-content grid items-center gap-8 pt-10 pb-20 mobile-xl:gap-12 mobile-xl:pt-14 md:gap-14 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:pt-24 xl:gap-20 xl:pt-28">
           <div className="w-full max-w-2xl max-lg:justify-self-center lg:pt-8">
             <h1
@@ -138,7 +143,9 @@ export default function Page() {
           aria-hidden="true"
           data-trail-part="about"
           className={trail.aboutLead}
-        />
+        >
+          <HomepageTrailCurve shape="about" />
+        </div>
         <div className="relative site-content grid items-center gap-8 pt-20 pb-14 mobile-xl:gap-12 md:gap-14 md:pt-24 md:pb-20 lg:grid-cols-[minmax(0,28rem)_minmax(0,42rem)] lg:justify-center lg:gap-12 lg:pt-36 lg:pb-24">
           <div
             className={`${hero.frame} relative w-full max-w-md justify-self-center rounded-2xl sm:rounded-3xl xl:rounded-[2rem]`}

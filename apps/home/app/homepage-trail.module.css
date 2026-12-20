@@ -68,11 +68,6 @@
       ),
     var(--color-midnight-navy)
   );
-  --trail-middle-color: color-mix(
-    in srgb,
-    var(--trail-start-color),
-    var(--trail-end-color)
-  );
   --trail-gradient: linear-gradient(
     to bottom,
     var(--trail-start-color),
@@ -105,9 +100,6 @@
 
   right: calc(var(--trail-lead) - var(--trail-stroke) / 2);
   bottom: 0;
-  border-top: var(--trail-stroke) solid var(--trail-middle-color);
-  border-right: var(--trail-stroke) solid var(--trail-middle-color);
-  border-top-right-radius: 100% 100%;
 }
 
 .aboutLead {
@@ -115,9 +107,6 @@
 
   top: 0;
   left: calc(var(--trail-lead) - var(--trail-stroke) / 2);
-  border-bottom: var(--trail-stroke) solid var(--trail-middle-color);
-  border-left: var(--trail-stroke) solid var(--trail-middle-color);
-  border-bottom-left-radius: 100% 100%;
 }
 
 .rail,
@@ -150,62 +139,14 @@
   mask-image: var(--trail-reveal);
 }
 
-/* Quarter ellipses join horizontally across the gap and vertically at the rails. */
-.turn > span::before,
-.turn > span::after {
+/* The continuous curve meets each rail with a vertical tangent. */
+.curveStroke {
   position: absolute;
-  width: calc(50% + var(--trail-stroke) / 2);
-  height: calc(50% + var(--trail-stroke) / 2);
-  content: "";
-}
-
-.turn > span::before {
-  top: 0;
-  left: 0;
-  border-bottom: var(--trail-stroke) solid var(--trail-middle-color);
-  border-left: var(--trail-stroke) solid var(--trail-middle-color);
-  border-bottom-left-radius: 100% 100%;
-}
-
-.turn > span::after {
-  right: 0;
-  bottom: 0;
-  border-top: var(--trail-stroke) solid var(--trail-middle-color);
-  border-right: var(--trail-stroke) solid var(--trail-middle-color);
-  border-top-right-radius: 100% 100%;
-}
-
-/* Round the ends without resizing the quarter ellipses. */
-.heroLead,
-.aboutLead,
-.turn > span::before,
-.turn > span::after {
-  clip-path: inset(0 round var(--trail-cap-radius) 0);
-}
-
-@supports (background-clip: border-area) {
-  .heroLead,
-  .aboutLead,
-  .turn > span::before,
-  .turn > span::after {
-    border-color: transparent;
-    background-clip: border-area;
-    background-origin: border-box;
-    background-image: var(--trail-gradient);
-  }
-
-  .turn > span::before,
-  .turn > span::after {
-    background-size: 100% 200%;
-  }
-
-  .turn > span::before {
-    background-position: top;
-  }
-
-  .turn > span::after {
-    background-position: bottom;
-  }
+  inset: 0 var(--trail-cap-radius);
+  width: calc(100% - var(--trail-stroke));
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .toServices,

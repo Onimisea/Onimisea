@@ -3,6 +3,13 @@
 import { useEffect, useRef, type ReactNode } from "react"
 
 import trail from "@/app/homepage-trail.module.css"
+import {
+  trailCurveControls,
+  trailCurvePath,
+  trailCurveX,
+  type TrailCurveControls,
+  type TrailCurveShape,
+} from "@/lib/homepage-trail-curve"
 
 type TrailSegment = {
   element: HTMLElement
@@ -10,23 +17,17 @@ type TrailSegment = {
   bottom: number
   startX: number
   endX: number
-  shape: "rail" | "curve" | "hero" | "about"
+  shape: "rail" | TrailCurveShape
+  controls?: TrailCurveControls
   fill?: number
 }
 
-// Match the quarter ellipses used for the CSS borders at the current height.
-function tipPosition({ shape, startX, endX }: TrailSegment, fill: number) {
-  const bendIn = (position: number) => 1 - Math.sqrt(1 - position ** 2)
-  const bendOut = (position: number) => Math.sqrt(1 - (1 - position) ** 2)
-  let across = 0
-
-  if (shape === "hero") across = bendOut(fill)
-  if (shape === "about") across = bendIn(fill)
-  if (shape === "curve") {
-    across = fill < 0.5 ? bendIn(fill * 2) / 2 : (1 + bendOut(fill * 2 - 1)) / 2
-  }
-
-  return startX + (endX - startX) * across
+function tipPosition(
+  { shape, startX, endX, controls }: TrailSegment,
+  fill: number
+) {
+  if (shape === "rail" || !controls) return startX
+  return startX + (endX - startX) * trailCurveX(shape, fill, controls)
 }
 
 export function HomepageTrailProgress({
@@ -89,12 +90,17 @@ export function HomepageTrailProgress({
           return [{ element, top, bottom, startX: x, endX: x, shape: "rail" }]
         }
 
-        const curve = element.firstElementChild
+        const curve = part === "curve" ? element.firstElementChild : null
         const curveBounds = curve?.getBoundingClientRect() ?? bounds
         const left = curveBounds.left - pageBounds.left + halfStroke
         const right = curveBounds.right - pageBounds.left - halfStroke
         const flipped = curve && getComputedStyle(curve).transform !== "none"
         const shape = part === "hero" || part === "about" ? part : "curve"
+        const controls = trailCurveControls(shape, right - left, bounds.height)
+        element
+          .querySelector("svg path")
+          ?.setAttribute("d", trailCurvePath(shape, controls))
+
         return [
           {
             element,
@@ -103,6 +109,7 @@ export function HomepageTrailProgress({
             startX: flipped ? right : left,
             endX: flipped ? left : right,
             shape,
+            controls,
           },
         ]
       })
@@ -113,7 +120,7 @@ export function HomepageTrailProgress({
         (fraction) => trailTop + trailHeight * fraction
       )
 
-      for (const { element, top, bottom } of segments) {
+      for (const { element, top, bottom, shape } of segments) {
         element.style.setProperty(
           "--trail-gradient-start",
           `${((top - trailTop) / trailHeight) * 100}%`
@@ -122,17 +129,37 @@ export function HomepageTrailProgress({
           "--trail-gradient-end",
           `${((bottom - trailTop) / trailHeight) * 100}%`
         )
-        const stops = orangeStops
-          .filter((stop) => top < stop && stop < bottom)
-          .map(
-            (stop) =>
-              `var(--color-solar-orange) ${((stop - top) / (bottom - top)) * 100}%,`
-          )
+        const positions = orangeStops.map(
+          (stop) => (stop - top) / (bottom - top)
+        )
+        const stops = positions
+          .filter((position) => position > 0 && position < 1)
+          .map((position) => `var(--color-solar-orange) ${position * 100}%,`)
         if (stops.length) {
           element.style.setProperty("--trail-orange-stops", stops.join(" "))
         } else {
           element.style.removeProperty("--trail-orange-stops")
         }
+
+        if (shape === "rail") continue
+
+        const curveStops = element.querySelectorAll<SVGStopElement>(
+          "[data-trail-orange-stop]"
+        )
+        curveStops.forEach((stop, index) => {
+          const position = positions[index]!
+          stop.setAttribute(
+            "offset",
+            String(Math.min(1, Math.max(0, position)))
+          )
+          const color =
+            position <= 0
+              ? "--trail-start-color"
+              : position >= 1
+                ? "--trail-end-color"
+                : "--color-solar-orange"
+          stop.setAttribute("stop-color", `var(${color})`)
+        })
       }
       needsMeasure = false
     }
