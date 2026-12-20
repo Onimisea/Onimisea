@@ -16,19 +16,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        brand:
-          "bg-solar-orange text-white dark:bg-solar-gold dark:text-midnight-navy",
+        brand: "bg-solar-orange text-white",
         outline:
           "border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         "outline-brand":
-          "border-solar-orange bg-transparent text-solar-orange hover:border-transparent focus:border-transparent dark:border-solar-gold dark:bg-background dark:text-solar-gold",
+          "border-current bg-transparent text-solar-orange hover:border-transparent focus:border-transparent",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-muted/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/15",
-        link: "text-link underline-offset-4 hover:underline",
+        link: "text-link hover:bg-foreground/5",
       },
       size: {
         default:
@@ -46,7 +45,7 @@ const buttonVariants = cva(
       {
         variant: ["brand", "outline-brand"],
         class:
-          "transition-colors duration-120 hover:text-white focus:text-white not-dark:hover:bg-deep-navy-black not-dark:focus:bg-deep-navy-black dark:hover:bg-solar-orange dark:focus:bg-solar-orange",
+          "transition-colors duration-120 hover:border-white hover:bg-midnight-navy hover:text-white focus:border-white focus:bg-midnight-navy focus:text-white",
       },
     ],
     defaultVariants: {

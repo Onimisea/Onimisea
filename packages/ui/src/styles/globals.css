@@ -7,7 +7,6 @@
 @import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 @import "@fontsource-variable/geist-mono";
 
-@custom-variant dark (&:where(.dark, .dark *));
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
@@ -17,11 +16,14 @@
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
   --color-midnight-navy: #011528;
-  --color-deep-navy-black: color-mix(in srgb, var(--color-midnight-navy) 75%, black);
+  --color-deep-navy-black: color-mix(
+    in srgb,
+    var(--color-midnight-navy) 75%,
+    black
+  );
   --color-obsidian-black: #0b0b0b;
-  --color-deep-blue: #0266c0;
+  --color-footer-surface: #03080f;
   --color-solar-orange: #f97f03;
-  --color-solar-gold: #fdd20e;
   --color-cool-silver: #e7e9f2;
 
   /* Match the viewport breakpoints in WeFit Admin's shared page.css. */
@@ -62,7 +64,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-highlight: var(--color-solar-gold);
+  --color-highlight: var(--color-solar-orange);
   --color-highlight-foreground: var(--color-midnight-navy);
   --color-destructive: var(--destructive);
   --color-danger-fill: var(--color-solar-orange);
@@ -113,27 +115,27 @@
 }
 
 :root {
-  color-scheme: light;
-  --background: var(--color-cool-silver);
-  --foreground: var(--color-midnight-navy);
-  --card: #ffffff;
+  color-scheme: dark;
+  --background: var(--color-obsidian-black);
+  --foreground: #ffffff;
+  --card: #02213f;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: var(--color-deep-blue);
-  --primary-foreground: #ffffff;
-  --primary-hover: #014f96;
-  --link: var(--primary);
+  --primary: var(--color-solar-orange);
+  --primary-foreground: var(--color-midnight-navy);
+  --primary-hover: #ffad55;
+  --link: var(--color-cool-silver);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --muted: var(--color-cool-silver);
-  --muted-foreground: #34485a;
+  --muted: #01305b;
+  --muted-foreground: var(--color-cool-silver);
   --accent: var(--color-solar-orange);
   --accent-foreground: var(--color-midnight-navy);
-  --destructive: #a34600;
-  --border: #c8d0dc;
-  --input: #6b7d91;
-  --ring: var(--primary);
+  --destructive: var(--color-solar-orange);
+  --border: #29445c;
+  --input: #7490a9;
+  --ring: #ffffff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -148,22 +150,6 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: var(--color-obsidian-black);
-  --foreground: #ffffff;
-  --card: #02213f;
-  --primary-hover: #1171c7;
-  --link: var(--color-cool-silver);
-  --muted: #01305b;
-  --muted-foreground: var(--color-cool-silver);
-  --accent: var(--color-solar-gold);
-  --destructive: var(--color-solar-orange);
-  --border: #29445c;
-  --input: #7490a9;
-  --ring: var(--color-solar-gold);
 }
 
 @layer base {

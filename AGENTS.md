@@ -16,7 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Visual design
 
 - Follow the [Onimisea Design System](../docs/DESIGN.md). Read the relevant sections and inspect comparable screens and shared components before changing UI.
-- Apply the design system to light and dark themes, including shadcn/ui components and their interaction, loading, empty, and error states. Reuse semantic colours, typography, spacing, shape, and component variants from the [shared stylesheet](packages/ui/src/styles/globals.css).
+- Use a white page canvas with dark site chrome. Reuse semantic colours, typography, spacing, shape, and component variants from the [shared stylesheet](packages/ui/src/styles/globals.css), including for interaction, loading, empty, and error states.
 - Import `@workspace/ui/globals.css` in each app's root layout and reuse `@workspace/ui/postcss.config` for Tailwind processing. Define shared tokens in the UI package so apps can use the same values.
 - Use the palette names Solar Gold and Solar Orange for the warm brand colours.
 
@@ -34,6 +34,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Use the [shared Button and LinkButton](packages/ui/src/components/button.tsx). Choose the variant and size that match the action's role. Use `Button` for actions and form submissions and `LinkButton` for links styled as buttons.
 - Never use arrow icons or arrow characters in CTAs, buttons, or links.
+- Never use underlines in the UI, including for link hover and focus states.
 - Style equivalent actions consistently across pages, forms, drawers, and dialogs. Keep local classes focused on placement and responsive layout. Update shared variants when an interaction state needs to change across the project.
 
 ## App layouts
