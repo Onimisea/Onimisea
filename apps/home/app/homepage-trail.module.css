@@ -3,19 +3,25 @@
   --trail-cap-radius: calc(var(--trail-stroke) / 2);
   --trail-end-fade: 0.3;
   --trail-gutter: clamp(0.375rem, 2vw, 2rem);
-  --trail-left: calc((100% - 100cqw) / 2 + var(--trail-gutter));
   --trail-right: calc((100% + 100cqw) / 2 - var(--trail-gutter));
-  --trail-lead: var(--trail-gutter);
-  /* Four percent of the shared content width, including its 1,440px cap. */
-  --trail-padding: min(3.6cqw, 3.6rem);
-  --services-in: var(--trail-left);
-  --services-out: var(--trail-right);
-  --products-in: var(--trail-left);
-  --products-out: var(--trail-right);
-  --blog-in: var(--trail-left);
-  --blog-out: var(--trail-right);
 
   position: relative;
+}
+
+.home {
+  /* Use the gutter beside centred content capped at 42rem. */
+  --near-inset: max(var(--trail-gutter), calc(50cqw - 21.625rem));
+  --near-right: calc((100% + 100cqw) / 2 - var(--near-inset));
+  --hero-inset: var(--near-inset);
+  --about-inset: var(--near-inset);
+  --lead-width: calc(50cqw - var(--near-inset));
+  --services-x: var(--near-right);
+  --products-in: var(--near-right);
+  --products-screens-x: 50%;
+  --products-out: var(--near-right);
+  --blog-in: var(--near-right);
+  --blog-out: var(--near-right);
+  --trail-padding: var(--site-section-padding);
 }
 
 .tip {
@@ -88,7 +94,7 @@
 .heroLead,
 .aboutLead {
   position: absolute;
-  width: clamp(10rem, 52vw, 48rem);
+  width: var(--lead-width);
   height: clamp(3.5rem, 7vw, 6rem);
   mask-image: var(--trail-fade), var(--trail-reveal);
   mask-composite: intersect;
@@ -98,15 +104,20 @@
 .heroLead {
   --trail-fade: linear-gradient(to right, transparent, black 58%);
 
-  right: calc(var(--trail-lead) - var(--trail-stroke) / 2);
+  right: calc(var(--hero-inset) - var(--trail-stroke) / 2);
   bottom: 0;
 }
 
 .aboutLead {
-  --trail-fade: linear-gradient(to right, black 42%, transparent);
+  --trail-fade: linear-gradient(to left, black 42%, transparent);
 
   top: 0;
-  left: calc(var(--trail-lead) - var(--trail-stroke) / 2);
+  right: calc(var(--about-inset) - var(--trail-stroke) / 2);
+}
+
+.aboutLead > svg {
+  transform: scaleX(-1);
+  transform-origin: center;
 }
 
 .rail,
@@ -149,50 +160,73 @@
   pointer-events: none;
 }
 
-.toServices,
-.toProducts,
-.toBlog,
-.toAbout {
-  --turn-left: var(--trail-left);
-  --turn-right: var(--trail-right);
+.home .turn {
+  --turn-left: min(var(--turn-from), var(--turn-to));
+  /* Keep a visible stroke even when consecutive sections share a gutter. */
+  --turn-right: max(
+    var(--turn-from),
+    var(--turn-to),
+    calc(var(--turn-left) + 0.1px)
+  );
 }
 
-.toServices > span,
-.toProducts > span,
-.toBlog > span,
-.toAbout > span {
-  transform: scaleX(-1);
+.toServices {
+  --turn-from: calc((100% + 100cqw) / 2 - var(--hero-inset));
+  --turn-to: var(--services-x);
 }
 
-.servicesPhoto {
-  --rail-x: var(--services-in);
+.servicesPhoto,
+.servicesCopy {
+  --rail-x: var(--services-x);
 }
 
 .servicesCopy {
-  --rail-x: var(--services-out);
-
   padding-bottom: var(--trail-padding);
 }
 
 .servicesTurn {
-  --turn-left: var(--services-in);
-  --turn-right: var(--services-out);
+  --turn-from: var(--services-x);
+  --turn-to: var(--services-x);
 
   height: 2.5rem;
+}
+
+.toProducts {
+  --turn-from: var(--services-x);
+  --turn-to: var(--products-in);
 }
 
 .products {
   padding-block: var(--trail-padding);
 }
 
-.productsFeature {
+.productsFeature,
+.productsCopy {
   --rail-x: var(--products-in);
+}
+
+.productsCopy {
   --rail-top: calc(-1 * var(--trail-padding) - 0.5px);
 }
 
+.productsFeatureTurn {
+  --turn-from: var(--products-in);
+  --turn-to: var(--products-screens-x);
+
+  height: 2rem;
+}
+
+.productsFeatureTurn > span {
+  transform: scaleX(-1);
+}
+
+.productsScreens {
+  --rail-x: 50%;
+}
+
 .productsTurn {
-  --turn-left: var(--products-in);
-  --turn-right: var(--products-out);
+  --turn-from: var(--products-screens-x);
+  --turn-to: var(--products-out);
 
   height: 2.5rem;
 }
@@ -200,6 +234,11 @@
 .productsCards {
   --rail-x: var(--products-out);
   --rail-bottom: calc(-1 * var(--trail-padding) - 0.5px);
+}
+
+.toBlog {
+  --turn-from: var(--products-out);
+  --turn-to: var(--blog-in);
 }
 
 .blog {
@@ -226,10 +265,15 @@
 }
 
 .blogTurn {
-  --turn-left: var(--blog-in);
-  --turn-right: var(--blog-out);
+  --turn-from: var(--blog-in);
+  --turn-to: var(--blog-out);
 
   height: 3rem;
+}
+
+.toAbout {
+  --turn-from: var(--blog-out);
+  --turn-to: calc((100% + 100cqw) / 2 - var(--about-inset));
 }
 
 @media (min-width: 48rem) {
@@ -239,32 +283,39 @@
 }
 
 @media (width < 64rem) {
-  .services::before {
+  .services::before,
+  .productsFeature::before {
     display: none;
   }
 }
 
 @media (min-width: 64rem) {
-  .page {
-    --trail-lead: calc(50% + min(20cqw, 18rem));
-    --services-in: calc(50% + 0.5rem);
-    --services-out: var(--services-in);
+  .home {
+    --hero-inset: calc(50cqw + 0.75rem);
+    --about-inset: calc(50cqw - 0.75rem);
+    --lead-width: clamp(2rem, 6vw, 6rem);
+    --services-x: 50%;
+    /* The first phone-screen gutter in the two-thirds product column. */
+    --products-in: calc(50% + 1.3125rem);
+    --products-screens-x: var(--products-in);
+    --products-out: 50%;
     /* Column boundaries account for the 3rem desktop grid gap. */
-    --products-in: calc((100% - 3rem) / 3 + 1.5rem);
-    --products-out: calc(50% - 0.5rem);
     --blog-in: calc((100% - 3rem) * 0.6 + 1.5rem);
     --blog-out: calc((100% - 3rem) * 0.4 + 1.5rem);
   }
 
   .services {
-    --rail-x: var(--services-in);
+    --rail-x: var(--services-x);
 
     padding-bottom: var(--trail-padding);
   }
 
   .servicesTurn,
   .servicesPhoto::before,
-  .servicesCopy::before {
+  .servicesCopy::before,
+  .productsCopy::before,
+  .productsFeatureTurn,
+  .productsScreens::before {
     display: none;
   }
 
@@ -272,42 +323,16 @@
     padding-bottom: 0;
   }
 
-  .toServices {
-    --turn-left: calc(100% - var(--trail-lead));
-    --turn-right: var(--services-in);
+  .productsFeature {
+    --rail-top: calc(-1 * var(--trail-padding) - 0.5px);
   }
 
-  .toProducts {
-    --turn-left: var(--products-in);
-    --turn-right: var(--services-out);
-  }
-
-  .toBlog {
-    --turn-left: var(--products-out);
-    --turn-right: var(--blog-in);
-  }
-
-  .toAbout {
-    --turn-left: var(--blog-out);
-    --turn-right: var(--trail-lead);
-  }
-
-  .toServices > span,
-  .toBlog > span,
-  .toAbout > span {
-    transform: none;
+  .productsTurn > span,
+  .blogTurn > span {
+    transform: scaleX(-1);
   }
 
   .blogIntroGap {
     height: 3rem;
-  }
-
-  .blogTurn {
-    --turn-left: var(--blog-out);
-    --turn-right: var(--blog-in);
-  }
-
-  .blogTurn > span {
-    transform: scaleX(-1);
   }
 }

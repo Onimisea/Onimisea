@@ -24,9 +24,12 @@ export function ProductsSection() {
     >
       <article
         data-trail-part="rail"
-        className={`${trail.rail} ${trail.productsFeature} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0`}
+        className={`${trail.rail} ${trail.productsFeature} grid items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12`}
       >
-        <div className="max-w-2xl max-lg:mx-auto lg:contents">
+        <div
+          data-trail-part="rail"
+          className={`${trail.rail} ${trail.productsCopy} w-full max-w-2xl max-lg:mx-auto lg:contents`}
+        >
           <h2
             id="products-heading"
             className="text-3xl font-bold tracking-tight mobile-lg:text-4xl sm:text-5xl xl:text-6xl"
@@ -45,7 +48,11 @@ export function ProductsSection() {
             </p>
           </div>
         </div>
-        <div className="grid w-full max-w-72 grid-cols-2 items-start gap-3 max-lg:mx-auto mobile-xl:max-w-2xl mobile-xl:grid-cols-4 mobile-xl:gap-2 sm:gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none">
+        <HomepageTrailTurn className={trail.productsFeatureTurn} />
+        <div
+          data-trail-part="rail"
+          className={`${trail.rail} ${trail.productsScreens} grid w-full max-w-72 grid-cols-2 items-start gap-3 max-lg:mx-auto mobile-xl:max-w-2xl mobile-xl:grid-cols-4 mobile-xl:gap-2 sm:gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none`}
+        >
           {healthScreens.map((screen) => (
             <Image
               key={screen.src}

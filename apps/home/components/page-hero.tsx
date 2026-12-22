@@ -1,5 +1,6 @@
 import hero from "@/app/hero.module.css"
 import { LinkButton } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
 
 export function PageHero({
@@ -7,12 +8,14 @@ export function PageHero({
   title,
   subtitle,
   description,
+  descriptionClassName,
   action,
 }: {
   headingId: string
   title: ReactNode
   subtitle?: string
-  description: string
+  description: ReactNode
+  descriptionClassName?: string
   action: { href: string; label: string }
 }) {
   return (
@@ -30,7 +33,12 @@ export function PageHero({
             {subtitle}
           </p>
         )}
-        <p className="mx-auto mt-4 max-w-2xl text-base/7 text-pretty text-cool-silver sm:text-xl/8">
+        <p
+          className={cn(
+            "mx-auto mt-4 max-w-2xl text-base/7 text-pretty text-cool-silver sm:text-xl/8",
+            descriptionClassName
+          )}
+        >
           {description}
         </p>
         <LinkButton

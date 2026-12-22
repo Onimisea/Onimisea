@@ -94,7 +94,10 @@ export function HomepageTrailProgress({
         const curveBounds = curve?.getBoundingClientRect() ?? bounds
         const left = curveBounds.left - pageBounds.left + halfStroke
         const right = curveBounds.right - pageBounds.left - halfStroke
-        const flipped = curve && getComputedStyle(curve).transform !== "none"
+        const strokeContainer = curve ?? element.querySelector("svg")
+        const flipped =
+          strokeContainer &&
+          getComputedStyle(strokeContainer).transform !== "none"
         const shape = part === "hero" || part === "about" ? part : "curve"
         const controls = trailCurveControls(shape, right - left, bounds.height)
         element

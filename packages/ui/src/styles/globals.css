@@ -96,6 +96,8 @@
 
 @utility site-content {
   --site-wordmark-width: 6.75rem;
+  /* Four percent of the shared content width, including its 1,440px cap. */
+  --site-section-padding: min(3.6cqw, 3.6rem);
   width: 90%;
   min-width: min(90%, 1440px);
   max-width: 1440px;

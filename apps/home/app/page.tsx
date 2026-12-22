@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <HomepageTrailProgress
-      className={`${trail.page} grid text-center [--section-gap:3rem] mobile-xl:[--section-gap:4rem] md:[--section-gap:5rem] lg:text-left lg:[--section-gap:6rem]`}
+      className={`${trail.page} ${trail.home} grid text-center [--section-gap:3rem] mobile-xl:[--section-gap:4rem] md:[--section-gap:5rem] lg:text-left lg:[--section-gap:6rem]`}
     >
       <section className={hero.surface} aria-labelledby="home-hero-heading">
         <div aria-hidden="true" className={`${hero.trails} ${trail.texture}`} />
