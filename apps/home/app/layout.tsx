@@ -1,27 +1,40 @@
 import "@workspace/ui/globals.css"
+import bodyFont from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url"
+import headingFont from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url"
 import { HomeFooter } from "@/components/footer/home-footer"
 import { HomeHeader } from "@/components/header/home-header"
+import { JsonLd } from "@/components/json-ld"
+import { PageScrollTrail } from "@/components/page-scroll-trail"
+import { siteUrl } from "@/lib/site"
+import { siteStructuredData } from "@/lib/structured-data"
 import { siteIconMetadata } from "@workspace/ui/lib/site-icons"
 import type { Metadata } from "next"
+import { preload } from "react-dom"
 
-export const metadata: Metadata = siteIconMetadata
+export const metadata: Metadata = {
+  ...siteIconMetadata,
+  metadataBase: new URL(siteUrl),
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Fetch the text fonts early so headings do not move when they arrive.
+  for (const font of [bodyFont, headingFont])
+    preload(font, { as: "font", type: "font/woff2", crossOrigin: "anonymous" })
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className="motion-safe:scroll-smooth"
+      data-scroll-behavior="smooth"
+    >
       <body className="@container flex min-h-svh flex-col bg-white">
+        <JsonLd data={siteStructuredData} />
         <HomeHeader />
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="site-content flex flex-1 flex-col text-foreground [--background:#fff] [--foreground:var(--color-midnight-navy)] [--muted-foreground:#34485a] [--ring:var(--color-midnight-navy)]"
-        >
-          {children}
-        </main>
+        <PageScrollTrail>{children}</PageScrollTrail>
         <HomeFooter />
       </body>
     </html>

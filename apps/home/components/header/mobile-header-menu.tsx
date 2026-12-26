@@ -1,6 +1,6 @@
 "use client"
 
-import { AskSeraLink } from "@/components/hero-actions"
+import { AskSeraButton } from "@/components/hero-actions"
 import { Button } from "@workspace/ui/components/button"
 import {
   SheetContent,
@@ -58,10 +58,10 @@ export function MobileHeaderMenu() {
             onNavigate={closeMenu}
           />
           <SheetFooter className="shrink-0 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <AskSeraLink
+            <AskSeraButton
+              onNavigate={closeMenu}
               className="min-h-11 w-full gap-2.5 text-base font-semibold"
               inMenu
-              onNavigate={closeMenu}
             />
           </SheetFooter>
         </div>

@@ -15,7 +15,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        default: "bg-primary text-white",
         brand: "bg-solar-orange text-white",
         outline:
           "border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
@@ -43,7 +43,7 @@ const buttonVariants = cva(
     },
     compoundVariants: [
       {
-        variant: ["brand", "outline-brand"],
+        variant: ["default", "brand", "outline-brand"],
         class:
           "transition-colors duration-120 hover:border-white hover:bg-midnight-navy hover:text-white focus:border-white focus:bg-midnight-navy focus:text-white",
       },

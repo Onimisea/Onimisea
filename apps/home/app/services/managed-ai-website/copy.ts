@@ -1,118 +1,223 @@
-export const setupPrice = "$797"
-export const monthlyPrice = "$375"
+import {
+  Calendar,
+  ChartNoAxesCombined,
+  ClipboardList,
+  Mail,
+  MessageCircleMore,
+  MonitorSmartphone,
+  Search,
+  Settings,
+  Sparkles,
+  SquareMenu,
+} from "lucide-react"
 
-export const demoQuestions = [
-  {
-    question: "What does this cost?",
-    answer: `It’s ${setupPrice} to set up and ${monthlyPrice} a month. Setup covers the website, the assistant, your approved answers and the calendar and CRM connection. The monthly fee covers hosting, monitoring, updates and reporting.`,
-  },
-  {
-    question: "How would it handle a no-heat emergency?",
-    answer:
-      "You set the emergency rules with us. When an enquiry matches those rules, the assistant gives the visitor your approved emergency number and alerts you.",
-  },
-  {
-    question: "I run a roofing company in Ohio. How would this work for me?",
-    answer:
-      "The assistant would answer from your approved roofing services and service areas. It would ask what the homeowner needs, check whether the job is a fit and offer a time for an estimate from your calendar.",
-  },
-  {
-    question: "What happens when it doesn’t know an answer?",
-    answer:
-      "It says it doesn’t know and lets the visitor know a person will follow up.",
-  },
-]
+import { formatUsd, offer } from "@/lib/site"
+
+export const setupPrice = formatUsd(offer.setupPrice)
+export const monthlyPrice = formatUsd(offer.monthlyPrice)
+export const firstYearPrice = formatUsd(
+  offer.setupPrice + 12 * offer.monthlyPrice
+)
 
 export const workflow = [
   {
-    title: "A visitor asks.",
+    icon: MessageCircleMore,
+    title: "Give homeowners a reason to stay.",
     description:
-      "Services, areas you cover, hours, how you work, what you charge. It answers from the facts you approved, so nobody has to scroll or click through pages to find out.",
+      "When people can quickly tell that you do the work they need, they have a reason to stay on your site and take the next step.",
   },
   {
-    title: "It finds out what they need.",
+    icon: SquareMenu,
+    title: "Spend your time on jobs you actually take.",
     description:
-      "It asks a few questions, one at a time, to learn what’s wrong, where and how soon. For an emergency, it gives your emergency number and alerts you.",
+      "Focus on inquiries in the areas you serve and on work your team wants. That means fewer calls spent finding out a job was never a fit.",
   },
   {
-    title: "It books the job.",
+    icon: Calendar,
+    title: "Win the visit while the customer is ready.",
     description:
-      "It shows real open times from your calendar and books the estimate or call.",
+      "A homeowner can schedule a visit while they’re choosing who to hire, even if you’re finishing another job or closed for the day.",
   },
   {
-    title: "You get a clean summary.",
+    icon: Mail,
+    title: "Know what to expect before you arrive.",
     description:
-      "Name, number, what they need, when they want it and the time they booked. In your inbox, and in your CRM if you use one.",
+      "Your team knows what the homeowner needs and when they expect you. You can bring the right equipment or follow up with a useful question.",
   },
 ]
 
 export const included = [
-  "Questions answered day and night, in your words, from facts you approve.",
-  "Qualified leads, with spam and out-of-area enquiries filtered out.",
-  "Appointments on your calendar, booked through Cal.com.",
-  "Every lead logged to your CRM or a lead list we set up.",
-  "One SEO-optimised page for each service and area, structured so search engines and AI assistants can read it.",
-  "Hosting, monitoring, updates to your answers and a monthly report on what the assistant did.",
+  {
+    icon: MonitorSmartphone,
+    title: "Make a good first impression.",
+    description:
+      "Give homeowners a clear picture of the work you do and the areas you cover when they look you up on their phones. We can improve your existing website or build a new one on your domain.",
+  },
+  {
+    icon: Search,
+    title: "Help local homeowners find you on Google.",
+    description:
+      "When someone searches Google for a job you do in a place you serve, give them a clear reason to choose your business and schedule a visit.",
+  },
+  {
+    icon: Sparkles,
+    title: "Be discoverable in AI search.",
+    description:
+      "Give AI search tools clear, accurate facts about your services and service area, so they have a reliable source when someone asks who can help nearby.",
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: "Spend your marketing budget with more confidence.",
+    description:
+      "See which campaigns bring people to your site and where homeowners take the next step. Use that evidence to decide where to put your next marketing dollar and what to improve first.",
+  },
+  {
+    icon: MessageCircleMore,
+    title: "Make the most of after-hours interest.",
+    description:
+      "Give homeowners a way to move forward while you’re with another customer or done for the day. You can finish the job in front of you while people are still deciding who to hire.",
+  },
+  {
+    icon: Calendar,
+    title: "Spend less time chasing bookings.",
+    description:
+      "Fill the times you want to offer and give your team the details they need before a visit. Keep more of your day for paid work.",
+  },
+  {
+    icon: Settings,
+    title: "Take website upkeep off your plate.",
+    description:
+      "When your services, hours, or coverage change, you have someone to keep the site current. Your customers get up-to-date information and your team spends less time correcting it.",
+  },
+  {
+    icon: ClipboardList,
+    title: "Know what’s bringing in work.",
+    description:
+      "See how many people find you, how many inquiries fit your business, and how many visits are booked. We review the results with you each month so you can decide what to improve and where to invest.",
+  },
 ]
 
 export const controls = [
-  "You approve every answer before launch.",
-  "It uses the prices and arrival times you’ve approved.",
-  "If it doesn’t know, it says so and promises a human follow-up.",
-  "It tells every visitor it’s an AI.",
-  "It follows your emergency rules and gives visitors your emergency number when those rules apply.",
-  "Anyone who asks for a person gets one.",
-  "We test it on 50 real questions about your business before it goes live.",
+  "You set expectations about pricing, arrival times, and warranties, so homeowners hear what your team can deliver.",
+  "You choose the jobs and ZIP codes you serve. Your team can spend its time on requests it can help with.",
+  "You decide which urgent requests need your attention and what homeowners should do next.",
+  "Your team can step in when a homeowner needs a person. Homeowners choose whether to share their contact details for follow-up.",
+]
+
+export const startSteps = [
+  {
+    title: "Talk through where you’re losing work",
+    description:
+      "Once Sera is ready, use Ask Sera to book a 20-minute call with Ahmed. We’ll look at how homeowners find you, which inquiries you want more of, and where people tend to drop off before they book.",
+  },
+  {
+    title: "Know what you’re paying for",
+    description: `Before you pay, you’ll see what we’ll improve, the date we’ll launch, and what the ${setupPrice} setup and ${monthlyPrice} per month cover. We’ll agree with you on whether to improve your existing website or build a new one.`,
+  },
+  {
+    title: "Tell us what a good job looks like",
+    description:
+      "In a 30-minute kickoff, tell us which jobs and ZIP codes you cover, which times you want to offer, and which requests need your attention. We’ll use that to agree what a good inquiry looks like for your team.",
+  },
+  {
+    title: "See what your customers will experience",
+    description:
+      "Before launch, try the experience as a homeowner and check that it sets the right expectations for your team. After launch, we look after the site and review what’s bringing in work with you each month.",
+  },
 ]
 
 export const faq = [
   {
-    question: "Won’t my customers hate talking to a robot?",
+    question: "Who gets the most value from this service?",
     answer:
-      "They can choose text or voice, and your phone number and email stay on every page. The assistant says it’s an AI at the start of every conversation.",
+      "It suits home-service businesses that want more homeowners in their area to find them and schedule visits. If you’re losing inquiries while on jobs or after hours, the service gives those homeowners a way to move forward and lets you spend your time on work your team actually takes.",
   },
   {
-    question: "What if it gives a wrong answer?",
+    question: "How does a homeowner book a visit?",
     answer:
-      "It only answers from facts you approved. If it isn’t sure, it says so and promises a follow-up from you. We test it on 50 questions about your business before launch, and each month we review the questions it couldn’t answer and add the answers.",
+      "They can ask a question by voice or text. If you do that job in their area, they can choose an available time. The visit is confirmed once your calendar accepts it, and you get the details.",
   },
   {
-    question: "I already have a website.",
-    answer: "Setup includes a new SEO-optimised site on your domain.",
+    question: "Which booking and CRM systems do you work with?",
+    answer:
+      "If you already use a booking or CRM system, such as Jobber or Housecall Pro, you keep it, and we can add your existing booking form to your website. If you don’t have a booking system, we can set up Cal.com with you.",
   },
   {
-    question: "How does it book appointments?",
+    question: "Can I get these benefits with my current website?",
     answer:
-      "Through your Cal.com calendar. We set it up with you. It reads your real availability and confirms the booking only after the calendar confirms it.",
+      "Yes. We can optimize the website you already have for Google and AI search and make it easier for homeowners to schedule a visit. We’ll review your site together and agree whether to improve it or build a new one. Either way, search optimization is included.",
   },
   {
-    question: "What about emergencies?",
+    question: "How does this help local homeowners find me?",
     answer:
-      "You decide the emergency rules with us. If a visitor describes an enquiry that matches those rules, the assistant gives them your emergency number and alerts you.",
+      "We make it clearer which jobs you do and which areas you serve. That helps homeowners looking on Google or in AI search understand whether you’re a fit, so a local search has a better chance of becoming a visit.",
   },
   {
-    question: "Do I need to be technical?",
+    question: "How will this help me spend my marketing budget?",
     answer:
-      "No. You give us one 30-minute call and the information about your business. We do the rest.",
+      "You’ll see which campaigns bring people to your site and where those visitors take the next step. If a campaign draws interest and few homeowners try to book, you can look at where they drop off before spending more.",
   },
   {
-    question: "Can it answer my phone?",
-    answer:
-      "This service is for visitors to your website. Phone answering is something we can scope separately.",
+    question: "What am I paying for up front and each month?",
+    answer: `The ${setupPrice} one-time fee gets your site ready to attract local homeowners and turn more inquiries into visits. The ${monthlyPrice} monthly fee gives you someone to keep it current, help when issues arise, and review what’s bringing in work. Your written proposal explains what each fee covers and any extra charges.`,
   },
   {
-    question: "Do you guarantee leads or rankings?",
+    question: "What can you promise about launch and results?",
     answer:
-      "The service focuses on answering enquiries with facts you approve and booking visitors who are ready to schedule an estimate. It comes without a guarantee of leads or rankings.",
+      "You get the agreed launch date in writing before you pay. If we miss it, you get your setup fee back. Search visibility and lead volume vary by business and area. We’ll review your actual inquiries and bookings with you so you can judge the value for yourself.",
   },
   {
-    question: "What information does the assistant collect for a booking?",
+    question: "How much of my time will getting started take?",
     answer:
-      "The lead summary includes the visitor’s name, number, what they need, when they want it and the time they booked.",
+      "Start with a 20-minute discovery call. At the 30-minute kickoff, tell us which jobs you want, where you work, and what customers should expect. We handle the work on the site and give you a chance to try the customer experience before launch.",
   },
   {
-    question: "Who am I dealing with?",
+    question: "Can this help if I’m already busy?",
     answer:
-      "Me, Ahmed. I work remotely from Nigeria, and we schedule calls around your day.",
+      "Yes. You can focus on the jobs you want and offer only times that suit your crew. Your team has the details before calling someone back, so you spend less of the day sorting through requests you can’t take.",
+  },
+  {
+    question: "What happens to inquiries after hours?",
+    answer:
+      "Homeowners who look you up in the evening can see whether you’re a fit and take the next step while the job is still on their mind. Your team can review the requests when it’s back at work.",
+  },
+  {
+    question: "What if my customers prefer to call?",
+    answer:
+      "Keep the contact options your customers already use. Homeowners who want to call can still reach you directly, and those who prefer to start online can make progress while you’re on another job.",
+  },
+  {
+    question: "Do you answer my phone calls?",
+    answer:
+      "No. The voice and text assistant is for visitors to your website. Homeowners who call still reach you directly. Phone answering can be scoped separately.",
+  },
+  {
+    question: "How can I make sure homeowners get the right expectations?",
+    answer:
+      "You decide what customers should hear about price, timing, and warranties. Before launch, you can try the questions you hear most often and check that the experience reflects how your business works.",
+  },
+  {
+    question: "What if a homeowner needs urgent help?",
+    answer:
+      "You decide which situations need your team’s attention and what next step to give the homeowner. That helps people know who to contact and lets your team prioritize the requests it can help with.",
+  },
+  {
+    question: "What if a homeowner still needs help scheduling?",
+    answer:
+      "Your team can follow up with the homeowner’s permission. You’ll have the details they already shared so you can offer a time or pick up the conversation without starting from scratch.",
+  },
+  {
+    question: "Who looks after the site when my business changes?",
+    answer:
+      "We do. Tell us when your hours, services, or coverage change, and we’ll help keep what homeowners see current. That gives your team one less thing to manage while you’re serving customers.",
+  },
+  {
+    question: "How will I know if it’s bringing in work?",
+    answer:
+      "Each month, we’ll review how people found you, which inquiries fit the work you do, and how many visits were booked. We’ll talk through where homeowners got stuck so you can decide what to improve next.",
+  },
+  {
+    question: "How do I judge whether it’s worth the cost?",
+    answer: `Divide the ${firstYearPrice} first-year price by what a typical job earns after direct costs, then round up. That’s how many additional jobs would cover the cost. Your monthly results can help you judge whether you’re getting more of the work you want.`,
   },
 ]

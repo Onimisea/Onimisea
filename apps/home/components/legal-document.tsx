@@ -46,7 +46,12 @@ export function LegalDocument({
     >
       <div className="grid min-w-0 gap-10 sm:gap-12 md:gap-14">
         {sections.map(({ id, title, content }) => (
-          <section key={id} aria-labelledby={id} className="min-w-0 space-y-4">
+          <section
+            key={id}
+            aria-labelledby={id}
+            data-scroll-content=""
+            className="min-w-0 space-y-4"
+          >
             <h2
               id={id}
               tabIndex={-1}
@@ -54,7 +59,7 @@ export function LegalDocument({
             >
               {title}
             </h2>
-            <div className="space-y-4 text-base/7 text-muted-foreground sm:text-lg/8 [&_a]:rounded-sm [&_a]:font-bold [&_a]:text-foreground [&_a]:transition-colors [&_a]:duration-120 [&_a]:hover:bg-cool-silver [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring motion-reduce:[&_a]:transition-none [&_li]:pl-1 [&_p]:text-justify [&_strong]:font-bold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
+            <div className="space-y-4 site-body-copy text-muted-foreground [&_a]:rounded-sm [&_a]:font-bold [&_a]:text-foreground [&_a]:transition-colors [&_a]:duration-120 [&_a]:hover:bg-cool-silver [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring motion-reduce:[&_a]:transition-none [&_li]:pl-1 [&_p]:text-justify [&_strong]:font-bold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
               {content}
             </div>
           </section>

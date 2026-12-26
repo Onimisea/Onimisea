@@ -21,6 +21,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
     },
   }),
 })

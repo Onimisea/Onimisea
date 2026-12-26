@@ -1,0 +1,245 @@
+.fullBleed,
+.darkBand {
+  /* Match the shared hero’s full bleed inside the site-content main. */
+  margin-inline: calc((100% - 100cqw) / 2);
+}
+
+.accent {
+  color: color-mix(
+    in srgb,
+    var(--color-solar-orange) 78%,
+    var(--color-midnight-navy)
+  );
+}
+
+.benefitCard {
+  border-color: color-mix(in srgb, var(--color-solar-orange) 25%, white);
+  background: white
+    radial-gradient(
+      ellipse 65% 80% at 100% 0,
+      color-mix(in srgb, var(--color-solar-orange) 14%, transparent),
+      transparent 84%
+    );
+  box-shadow: 0 0.35rem 1.2rem
+    color-mix(in srgb, var(--color-midnight-navy) 6%, transparent);
+}
+
+@media (width >= 64rem) {
+  .benefitsGrid > li {
+    grid-column: span 6;
+  }
+
+  .benefitsGrid > :is(:nth-child(1), :nth-child(4), :nth-child(7)) {
+    grid-column: span 5;
+  }
+
+  .benefitsGrid > :is(:nth-child(2), :nth-child(3), :nth-child(8)) {
+    grid-column: span 7;
+  }
+}
+
+.darkBand {
+  --ring: white;
+  --warm-glow: -5% 103%;
+  --warm-strength: 57%;
+  --wave-height: clamp(2rem, 6vw, 5.5rem);
+  --wave-lower-end: 100% calc(16% + 2px);
+  --wave-lower-points:
+    var(--wave-lower-end), 90% calc(34% + 2px), 80% calc(64% + 2px),
+    70% calc(84% + 2px), 60% calc(89% + 2px), 50% calc(75% + 2px),
+    40% calc(48% + 2px), 30% calc(23% + 2px), 20% calc(12% + 2px),
+    10% calc(26% + 2px), 0 calc(62% + 2px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  background:
+    radial-gradient(
+      ellipse 65% 58% at var(--warm-glow),
+      color-mix(
+        in srgb,
+        var(--color-solar-orange) var(--warm-strength),
+        transparent
+      ),
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse at 52% 57%,
+      color-mix(in srgb, var(--color-cool-silver) 8%, transparent),
+      transparent 65%
+    ),
+    var(--color-deep-navy-black);
+}
+
+.darkContent {
+  padding-block: var(--section-gap)
+    calc(var(--section-gap) + var(--wave-height));
+}
+
+.workflow::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 42% 48%;
+  background: repeating-radial-gradient(
+    ellipse at 15% 41%,
+    transparent 0 2.85rem,
+    color-mix(in srgb, var(--color-cool-silver) 15%, transparent) 2.85rem
+      calc(2.85rem + 1px),
+    transparent calc(2.85rem + 1px) 3rem
+  );
+  mask-image: radial-gradient(ellipse at 88% 14%, black, transparent 75%);
+  pointer-events: none;
+  content: "";
+}
+
+.sectionWave,
+.workflow::after,
+.pricing::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 -1px;
+  height: calc(var(--wave-height) + 1px);
+  pointer-events: none;
+}
+
+.sectionWave::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--color-solar-orange),
+    var(--color-midnight-navy)
+  );
+  clip-path: polygon(
+    0 25%,
+    10% 5%,
+    20% 0,
+    30% 7%,
+    40% 33%,
+    50% 61%,
+    60% 78%,
+    70% 75%,
+    80% 57%,
+    90% 29%,
+    100% 13%,
+    100% 100%,
+    0 100%
+  );
+  content: "";
+}
+
+.workflow::after,
+.pricing::before {
+  background: white;
+  clip-path: polygon(100% 100%, var(--wave-lower-points), 0 100%);
+  content: "";
+}
+
+.workflowSteps {
+  --rail-color: var(--color-solar-orange);
+  --rail-glow: color-mix(in srgb, var(--rail-color) 75%, transparent);
+}
+
+.workflowStep {
+  position: relative;
+  padding: 0.875rem 0 0.875rem 1.375rem;
+}
+
+.workflowDot {
+  position: absolute;
+  visibility: hidden;
+  inset-block-start: 50%;
+  inset-inline-start: calc(0.25rem + 0.5px);
+  z-index: 1;
+  width: 0.625rem;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--rail-color);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0.65rem 0.125rem var(--rail-glow);
+}
+
+.workflowDot[data-trail-passed] {
+  visibility: visible;
+}
+
+@media (width >= 48rem) {
+  .workflowStep {
+    padding: 1.125rem clamp(2.25rem, 4.75vw, 4.75rem);
+  }
+
+  .workflowDot {
+    inset-inline-start: 0.5px;
+    width: 0.8125rem;
+    border-width: 3px;
+  }
+
+  .workflowStep:nth-child(even) .workflowDot {
+    inset-inline-start: auto;
+    inset-inline-end: 0.5px;
+    transform: translate(50%, -50%);
+  }
+}
+
+.pricingWave {
+  filter: drop-shadow(0 0 0.25rem var(--color-solar-orange))
+    drop-shadow(0 0 0.65rem var(--color-solar-orange))
+    drop-shadow(0 0 1.1rem var(--color-solar-orange));
+}
+
+.pricing {
+  --warm-glow: 104% -9%;
+  --warm-strength: 94%;
+}
+
+.pricing .darkContent {
+  padding-block: calc(var(--section-gap) + var(--wave-height))
+    var(--section-gap);
+}
+
+.pricingWave,
+.pricing::before {
+  inset: -1px 0 auto;
+  transform: rotate(180deg);
+}
+
+.pricingWave {
+  /* The white cutout sits above the glow. */
+  z-index: -2;
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  .darkBand {
+    --wave-lower-curves:
+      curve to 60% calc(89% + 2px) with 88% calc(35% + 2px) / 77%
+        calc(89% + 2px),
+      curve to 20% calc(12% + 2px) with 48% calc(89% + 2px) / 34%
+        calc(12% + 2px),
+      curve to 0 calc(62% + 2px) with 13% calc(12% + 2px) / 7% calc(32% + 2px);
+  }
+
+  .sectionWave::before {
+    clip-path: shape(
+      from 0 25%,
+      curve to 20% 0 with 7% 9% / 13% 0,
+      curve to 60% 78% with 34% 0 / 48% 78%,
+      curve to 100% 13% with 77% 78% / 88% 30%,
+      line to 100% 100%,
+      line to 0 100%,
+      close
+    );
+  }
+
+  .workflow::after,
+  .pricing::before {
+    clip-path: shape(
+      from var(--wave-lower-end),
+      var(--wave-lower-curves),
+      line to 0 100%,
+      line to 100% 100%,
+      close
+    );
+  }
+}

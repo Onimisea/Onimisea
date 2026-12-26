@@ -82,7 +82,11 @@
 .reversed {
   --warm-glow-origin: -3% -3%;
   --navy-glow-origin: 57% 27%;
-  --footer-fade: linear-gradient(to bottom, transparent, var(--color-footer-surface))
+  --footer-fade: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-footer-surface)
+    )
     center bottom / 100% clamp(4rem, 12vw, 10rem) no-repeat;
 }
 
@@ -116,15 +120,12 @@
   z-index: -2;
   inset: -70% -13% 13% -28%;
   border-radius: 50%;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-solar-orange) 55%, transparent);
   background: repeating-radial-gradient(
     ellipse at center,
     transparent 0 5px,
     color-mix(in srgb, var(--color-solar-orange) 4%, transparent) 5px 6px,
     transparent 6px 9px
   );
-  box-shadow: 0 14px 38px -34px var(--color-solar-orange);
   mask-image: linear-gradient(
     105deg,
     transparent 8%,

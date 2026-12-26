@@ -1,0 +1,44 @@
+.trail {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 50%;
+  width: 100cqw;
+  height: 100%;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 0 7px 2px
+    color-mix(in srgb, var(--color-solar-orange) 55%, transparent);
+  pointer-events: none;
+}
+
+.tip[data-following-guide] {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-solar-orange);
+  background-color: white;
+  box-shadow: 0 0 0.75rem var(--color-solar-orange);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tip[data-scrolling] {
+    animation: tip-glow-pulse 700ms ease-in-out infinite;
+  }
+}
+
+@keyframes tip-glow-pulse {
+  50% {
+    box-shadow: 0 0 13px 3px
+      color-mix(in srgb, var(--color-solar-orange) 86%, transparent);
+  }
+}

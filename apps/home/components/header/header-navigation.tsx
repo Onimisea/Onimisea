@@ -1,20 +1,8 @@
 "use client"
 
+import { SiteNavLink, siteNavigation } from "@/components/site-navigation"
 import { cn } from "@workspace/ui/lib/utils"
-import { Box, CodeXml, Layers, SquareMenu } from "lucide-react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
-
-const destinations = [
-  {
-    label: "Managed Services",
-    href: "/services/managed-ai-website",
-    icon: Layers,
-  },
-  { label: "Products", href: "/#products", icon: Box },
-  { label: "Engineering Work", href: "/work", icon: CodeXml },
-  { label: "Blog", href: "/blog", icon: SquareMenu },
-]
 
 type HeaderLinkProps = {
   className?: string
@@ -37,18 +25,17 @@ export function HeaderNavigation({
           inMenu ? "flex-col" : "items-center gap-1 xl:gap-3"
         )}
       >
-        {destinations.map(({ label, href, icon: Icon }) => (
+        {siteNavigation.map(({ label, href, icon: Icon }) => (
           <li key={href}>
-            <Link
+            <SiteNavLink
               href={href}
-              prefetch={false}
               onNavigate={onNavigate}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center rounded-lg font-semibold text-foreground transition-colors duration-120 hover:text-solar-orange focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:font-bold motion-reduce:transition-none",
+                "flex text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:font-bold",
                 inMenu
                   ? "min-h-12 gap-4 px-2 py-2 text-base"
-                  : "px-2 text-sm whitespace-nowrap xl:px-3 xl:text-base"
+                  : "px-2 whitespace-nowrap xl:px-3 xl:text-base"
               )}
             >
               {inMenu && (
@@ -59,7 +46,7 @@ export function HeaderNavigation({
                 />
               )}
               <span>{label}</span>
-            </Link>
+            </SiteNavLink>
           </li>
         ))}
       </ul>

@@ -1,12 +1,14 @@
 import { LegalDocument, type LegalSection } from "@/components/legal-document"
+import { pageMetadata } from "@/lib/page-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
   title: "Terms of Use | Onimisea",
   description:
     "Read the terms governing use of the Onimisea website, Sera, enquiries, appointments and managed services.",
-}
+})
 
 const sections: readonly [LegalSection, ...LegalSection[]] = [
   {
@@ -41,7 +43,7 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           they can meet your needs.
         </p>
         <p>
-          You can speak or type to Sera, ask questions, explore the AI Talking
+          You can speak or type to Sera, ask questions, explore the AI-optimised
           Website experience and request a meeting or follow-up. The
           conversation and demonstration are free to use and create no
           obligation to purchase a service.
@@ -114,7 +116,7 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
     content: (
       <>
         <p>
-          Onimisea offers managed services, including AI Talking Website, and
+          Onimisea offers managed services, including AI-optimised Website, and
           provides information about products and engineering work. Published
           prices and descriptions explain our current offers. Specific
           requirements may affect the scope, timing and price of a project.
@@ -124,6 +126,16 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           fees, payment arrangements, deliverables, timelines, support and
           relevant service commitments in a written proposal or service
           agreement. That agreement governs the services you purchase.
+        </p>
+        <p>
+          If you already use a booking or customer management (CRM) system, you
+          keep it and your account with that provider. We can add your existing
+          booking form to your website and connect a supported CRM as set out in
+          your written agreement. You remain responsible for your account, its
+          fees and compliance with the provider's terms. The provider is
+          responsible for its own system, including its availability and
+          features. If you do not have a booking system, we can set up Cal.com
+          with you.
         </p>
         <p>
           We work to deliver the agreed services and improve the quality of the
@@ -257,8 +269,8 @@ export default function TermsPage() {
       title="Terms of"
       titleAccent="Use"
       readLabel="Read the terms"
-      lastUpdated="22 December 2026"
-      updatedDateTime="2026-12-22"
+      lastUpdated="23 December 2026"
+      updatedDateTime="2026-12-23"
       sections={sections}
     />
   )

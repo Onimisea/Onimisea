@@ -18,6 +18,11 @@ export function SiteLinkButton({
   prefetch,
   ...props
 }: SiteLinkButtonProps) {
+  // Same-page anchors use browser scrolling and focus transfer.
+  if (href.startsWith("#") && !onNavigate) {
+    return <LinkButton {...props} href={href} />
+  }
+
   return (
     <LinkButton
       {...props}

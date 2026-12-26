@@ -1,131 +1,34 @@
-.trail {
-  --reading-x: var(--trail-right);
-  --card-x: var(--trail-right);
-  --delivery-x: var(--trail-right);
-  --employer-x: var(--trail-right);
-  --section-turn-height: 2.25rem;
-  --end-turn-height: 2.5rem;
-  --grid-turn-height: 1.5rem;
-  --employer-turn-height: 1rem;
-}
-
-.readingLane {
-  --rail-x: var(--reading-x);
-}
-
-.cardLane {
-  --lane-x: var(--card-x);
-  --rail-x: var(--card-x);
-}
-
-.deliveryLane {
-  --lane-x: var(--delivery-x);
-  --rail-x: var(--delivery-x);
-}
-
-.employerLane {
-  --lane-x: var(--employer-x);
-  --rail-x: var(--employer-x);
-}
-
-.trail .turn {
-  --turn-left: min(var(--lane-x), var(--turn-target, var(--reading-x)));
-  /* A turn in the same gutter needs a nonzero width for its stroke. */
-  --turn-right: max(
-    var(--lane-x),
-    var(--turn-target, var(--reading-x)),
-    calc(var(--turn-left) + 0.1px)
-  );
-
-  height: var(--turn-height, var(--section-turn-height));
-}
-
-.trailStart,
-.trailEnd {
-  --turn-height: var(--end-turn-height);
-}
-
-.trailStart {
-  --lane-x: 50%;
-}
-
-.trailEnd {
-  --turn-target: 50%;
-}
-
-.reverseTurn > span,
-.trailEnd > span {
-  transform: scaleX(-1);
-}
-
-.gridTurn {
-  --turn-height: var(--grid-turn-height);
-}
-
-.employerTurn {
-  --turn-height: var(--employer-turn-height);
-}
-
-.stackTail {
-  --rail-bottom: calc(-1 * var(--site-section-padding) - 0.5px);
+.layout {
+  --work-section-gap: 2.25rem;
+  --work-edge-gap: 2.5rem;
+  --work-grid-gap: 1.5rem;
+  --employer-heading-gap: 1rem;
 }
 
 .employerLead {
-  --rail-top: calc(-1 * var(--site-section-padding) - 0.5px);
-}
-
-.deliveryLead {
-  --rail-top: calc(-1 * var(--delivery-padding) - 0.5px);
-}
-
-.deliveryTail {
-  --rail-bottom: calc(-1 * var(--delivery-padding) - 0.5px);
+  padding-bottom: var(--employer-heading-gap);
 }
 
 @media (width >= 27.5rem) {
-  .trail {
-    --section-turn-height: 3rem;
-    --end-turn-height: 3rem;
+  .layout {
+    --work-section-gap: 3rem;
+    --work-edge-gap: 3rem;
   }
 }
 
 @media (width >= 48rem) {
-  .trail {
-    --reading-x: min(var(--trail-right), max(50%, 49.75rem));
-    --card-x: 50%;
-    --delivery-x: 50%;
-    /* The employer grid starts after a 2.25rem inset and has a 1.5rem gap. */
-    --employer-x: calc(2.25rem + (100% - 3.75rem) * 0.4 + 0.75rem);
-    --section-turn-height: 3.5rem;
-    --end-turn-height: 4rem;
-    --grid-turn-height: 2rem;
-    --employer-turn-height: 1.5rem;
-  }
-
-  .trailEnd > span {
-    transform: none;
-  }
-}
-
-@media (width >= 64rem) {
-  .trail {
-    /* Centre the rail in the first gap of the three-column card grids. */
-    --card-x: calc(100% / 3 - var(--card-gap) / 6);
-    --card-gap: 1.25rem;
+  .layout {
+    --work-section-gap: 3.5rem;
+    --work-edge-gap: 4rem;
+    --work-grid-gap: 2rem;
+    --employer-heading-gap: 1.5rem;
   }
 }
 
 @media (width >= 80rem) {
-  .trail {
-    --card-gap: 2rem;
-    /* Run between the role and description, halfway into the text inset. */
-    --employer-x: calc(6rem + (100% - 6rem) * 0.39 + 1.5rem);
-    --section-turn-height: 3rem;
-    --end-turn-height: 3.5rem;
-  }
-
-  .capabilitiesTurn {
-    --turn-height: 3.5rem;
+  .layout {
+    --work-section-gap: 3rem;
+    --work-edge-gap: 3.5rem;
   }
 }
 
@@ -138,6 +41,9 @@
 }
 
 .employers {
+  margin-block-start: calc(
+    var(--work-section-gap) + 2 * var(--site-section-padding)
+  );
   position: relative;
   isolation: isolate;
 }
@@ -147,7 +53,7 @@
   z-index: -1;
   pointer-events: none;
   content: "";
-  inset-block-start: calc(var(--site-section-padding) - 1rem);
+  inset-block-start: -1rem;
   inset-inline-start: calc((100% - 100cqw) / 2);
   width: min(42vw, 30rem);
   height: clamp(3.25rem, 10vw, 9rem);
@@ -409,36 +315,17 @@
   position: relative;
 }
 
-.employerRow::before,
 .employerRow::after {
   position: absolute;
+  inset-block-start: var(--timeline-marker);
   inset-inline-start: var(--timeline-inset);
-  pointer-events: none;
-  content: "";
-}
-
-.employerRow::before {
-  inset-block: 0 -1px;
-  width: 1px;
-  background: var(--color-solar-orange);
-  translate: -50% 0;
-}
-
-.employerRow:first-child::before {
-  inset-block-start: var(--timeline-marker);
-}
-
-.employerRow:last-child::before {
-  inset-block-end: calc(100% - var(--timeline-marker));
-}
-
-.employerRow::after {
-  inset-block-start: var(--timeline-marker);
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--color-solar-orange);
   translate: -50% -50%;
+  pointer-events: none;
+  content: "";
 }
 
 @media (width >= 48rem) {

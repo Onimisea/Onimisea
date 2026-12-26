@@ -1,51 +1,64 @@
-import { LinkButton } from "@workspace/ui/components/button"
-import { Check, Plus } from "lucide-react"
+import { AskSeraButton } from "@/components/hero-actions"
+import { JsonLd } from "@/components/json-ld"
+import { SiteLinkButton } from "@/components/site-link-button"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion"
+import { Card } from "@workspace/ui/components/card"
+import { pageMetadata } from "@/lib/page-metadata"
+import { offer } from "@/lib/site"
+import {
+  serviceBreadcrumbs,
+  serviceStructuredData,
+} from "@/lib/structured-data"
 import type { Metadata } from "next"
 import Image from "next/image"
 
 import hero from "../../hero.module.css"
 import {
   controls,
-  demoQuestions,
   faq,
+  firstYearPrice,
   included,
   monthlyPrice,
   setupPrice,
+  startSteps,
   workflow,
 } from "./copy"
+import styles from "./service.module.css"
 
-const titleClass =
-  "text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl xl:text-5xl"
-const textClass = "text-base/7 text-pretty text-muted-foreground sm:text-lg/8"
 const anchorClass =
   "scroll-mt-8 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+const priceAmountClass =
+  "font-heading text-[clamp(2.75rem,5.5vw,4.25rem)] leading-none font-extrabold tracking-tight tabular-nums"
+const priceCadenceClass = "site-body-copy font-semibold text-cool-silver"
+const faqColumnBreak = Math.ceil(faq.length / 2)
 
-export const metadata: Metadata = {
-  title: "Managed AI Website for Home Services | Onimisea",
-  description: `A website that answers questions by voice or text, qualifies leads and books estimates on your calendar. ${setupPrice} setup, ${monthlyPrice}/month.`,
-}
+export const metadata: Metadata = pageMetadata({
+  path: "/services/managed-ai-website",
+  title: `${offer.name} for Home Services | Onimisea`,
+  description: `New and existing websites optimized for Google and AI search. Help local homeowners find you and book a visit. ${setupPrice} setup, ${monthlyPrice}/month.`,
+})
 
 type Question = { question: string; answer: string }
 
 function Questions({ items }: { items: readonly Question[] }) {
   return (
-    <div className="grid gap-2.5">
+    <div className="min-w-0">
       {items.map(({ question, answer }) => (
-        <details
-          key={question}
-          className="group rounded-2xl border border-midnight-navy/15 bg-white"
-        >
-          <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-2xl px-3 py-3 text-center font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-5 lg:flex lg:justify-between lg:gap-4 lg:text-left [&::-webkit-details-marker]:hidden">
-            <span className="col-start-2">{question}</span>
-            <Plus
-              aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground group-open:rotate-45"
-            />
-          </summary>
-          <p className="px-4 pb-4 text-base/7 text-muted-foreground sm:px-5">
-            {answer}
-          </p>
-        </details>
+        <AccordionItem key={question} id={question}>
+          <AccordionTrigger className="site-body-copy text-pretty">
+            <span>{question}</span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <p className="pr-8 pb-4 site-body-copy text-pretty text-muted-foreground">
+              {answer}
+            </p>
+          </AccordionContent>
+        </AccordionItem>
       ))}
     </div>
   )
@@ -53,344 +66,358 @@ function Questions({ items }: { items: readonly Question[] }) {
 
 export default function ManagedAIWebsitePage() {
   return (
-    <>
-      <section className={hero.surface} aria-labelledby="service-heading">
+    <div
+      data-scroll-gutter=""
+      className="grid gap-y-(--section-gap) site-section-spacing max-md:[--scroll-trail-gutter:left]"
+    >
+      <JsonLd data={serviceStructuredData} />
+      <JsonLd data={serviceBreadcrumbs} />
+      <section
+        data-scroll-gutter=""
+        className={`${hero.surface} max-md:[--scroll-trail-gutter:right]`}
+        aria-labelledby="service-heading"
+      >
         <div aria-hidden="true" className={hero.trails} />
-        <div className="site-content grid items-center gap-8 pt-10 pb-20 text-center mobile-xl:gap-10 mobile-xl:pt-14 md:pt-16 md:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:pt-20 lg:pb-28 lg:text-left xl:gap-16 xl:pb-32">
-          <div className="mx-auto max-w-2xl lg:mx-0">
-            <p className={`${hero.warm} text-sm font-bold sm:text-base`}>
-              Managed AI Website for home-service businesses
+        <div className="site-content grid items-center gap-8 pt-10 pb-20 text-center mobile-xl:gap-10 mobile-xl:pt-14 md:pt-20 md:pb-24 lg:grid-cols-2 lg:pt-24 lg:text-left xl:gap-16 xl:pt-28">
+          <div data-scroll-content="" className="mx-auto max-w-2xl lg:mx-0">
+            <p className={`${hero.warm} site-supporting-copy font-semibold`}>
+              {offer.name} for home-service businesses
             </p>
-            <h1
-              id="service-heading"
-              className="mt-4 text-[clamp(1.75rem,7.5vw,3rem)] leading-[1.08] font-bold tracking-tight text-balance lg:text-[clamp(2rem,5vw,4rem)]"
-            >
-              Your website books the estimate{" "}
-              <span className={hero.accent}>while you’re on the job.</span>
+            <h1 id="service-heading" className="mt-4 site-hero-heading">
+              Let homeowners schedule a visit{" "}
+              <span className={hero.accent}>
+                before they call someone else.
+              </span>
             </h1>
-            <p className="mt-5 text-base/7 text-pretty text-cool-silver sm:text-lg/8">
-              Onimisea builds your website and gives it a voice. Visitors ask a
-              question, get a straight answer, and book an estimate on your
-              calendar. You get the lead in your inbox.
-            </p>
-            <p className="mt-4 text-base font-bold text-white sm:text-lg">
-              {setupPrice} to set up. {monthlyPrice} a month.
+            <p className="mx-auto mt-5 max-w-[60ch] site-lead-copy text-pretty text-cool-silver lg:mx-0">
+              Whether we improve your existing website or build you a new one,
+              we optimize it for Google and AI search. That helps more local
+              homeowners find you when they need your services and schedule a
+              visit while you’re on a job. Homeowners can ask a question by
+              voice or text and book a visit, day or night.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <LinkButton
-                href="#assistant-demo"
+              <SiteLinkButton
+                href="#how-it-works"
+                variant="brand"
                 size="lg"
                 className="min-h-11 max-w-full px-5 font-bold whitespace-normal"
               >
-                See the assistant demo
-              </LinkButton>
-              <LinkButton
+                See how it helps your business
+              </SiteLinkButton>
+              <SiteLinkButton
                 href="#pricing"
                 variant="outline-brand"
                 size="lg"
                 className="min-h-11 px-5"
               >
                 See pricing
-              </LinkButton>
+              </SiteLinkButton>
             </div>
           </div>
           <div
+            data-scroll-content=""
             className={`${hero.frame} relative mx-auto w-full max-w-2xl rounded-2xl sm:rounded-3xl xl:rounded-[2rem]`}
           >
             <Image
-              src="/images/managed-services/alder-plumbing-voice-booking-futuristic.webp"
-              alt="Alder Plumbing website mockup with a voice assistant confirming an estimate booking"
+              src="/images/managed-services/visit-confirmation.webp"
+              alt="A homeowner has a visit scheduled for Tuesday at 10 a.m."
               width={1448}
               height={1086}
-              sizes="(min-width: 100rem) 42rem, (min-width: 64rem) 45vw, (min-width: 46.67rem) 42rem, 90vw"
-              preload
+              sizes="(min-width: 100rem) 42rem, (min-width: 64rem) 44vw, (min-width: 46.67rem) 42rem, 90vw"
+              loading="eager"
+              fetchPriority="high"
               className="relative z-10 h-auto w-full rounded-[inherit]"
             />
           </div>
         </div>
       </section>
 
-      <div className="grid gap-12 py-10 text-center max-lg:mx-auto max-lg:w-full max-lg:max-w-2xl mobile-xl:gap-16 mobile-xl:py-12 md:gap-20 md:py-16 lg:gap-24 lg:py-20 lg:text-left">
-        <section
-          aria-labelledby="assistant-demo"
-          className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16"
-        >
-          <div>
+      <section
+        aria-labelledby="problem-heading"
+        data-scroll-gutter=""
+        className={`${styles.fullBleed} max-md:[--scroll-trail-gutter:right]`}
+      >
+        <div className="site-content grid gap-y-6 py-(--site-section-padding) md:grid-cols-2 md:gap-y-5 md:px-[1.5%]">
+          <div className="grid content-start gap-y-4 md:row-span-2 md:grid-rows-subgrid md:gap-y-5 md:border-r md:border-solar-orange/70 md:pr-[clamp(1.5rem,4vw,4rem)]">
+            <h2 id="problem-heading" className="site-section-heading">
+              <span className="md:block">You’re on a job.</span> They’re on your
+              website.
+            </h2>
+            <p className="site-body-copy text-pretty">
+              A homeowner needs a repair this week. They want to know if you
+              take that kind of job, work in their neighborhood, and can come
+              soon. If they have to wait for a callback to find out, they may
+              move on before you finish your current job.
+            </p>
+          </div>
+          <div className="grid content-start gap-y-4 border-t border-solar-orange/70 pt-6 md:row-span-2 md:grid-rows-subgrid md:gap-y-5 md:border-t-0 md:pt-0 md:pl-[clamp(1.5rem,4vw,4rem)]">
+            <h2 className={`site-section-heading ${styles.accent} self-end`}>
+              Give them a reason to book with you.
+            </h2>
+            <p className="site-body-copy text-pretty">
+              When homeowners know you can help and see a way to schedule a
+              visit, they can choose you while they’re still looking. Your team
+              can finish the job in front of them and pick up with the details
+              already in hand.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="how-it-works"
+        className={`${styles.darkBand} ${styles.workflow}`}
+      >
+        <div className={`${styles.darkContent} site-content md:px-[2%]`}>
+          <div data-scroll-gutter="" className="[--scroll-trail-gutter:left]">
             <h2
-              id="assistant-demo"
+              id="how-it-works"
               tabIndex={-1}
-              className={`${titleClass} ${anchorClass}`}
+              className={`site-section-heading ${anchorClass} max-w-[25ch]`}
             >
-              How the assistant answers
+              From a website visit to a job worth your time.
             </h2>
-            <p className={`${textClass} mt-4`}>
-              Open a sample question to see how the assistant would respond.
-            </p>
-            <nav
-              aria-label="On this page"
-              className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 lg:justify-start"
-            >
-              {[
-                { href: "#how-it-works", label: "How it works" },
-                { href: "#pricing", label: "Pricing" },
-                { href: "#faq", label: "FAQ" },
-              ].map(({ href, label }) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="inline-flex min-h-11 items-center rounded-sm font-bold hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <Questions items={demoQuestions} />
-        </section>
-
-        <section
-          aria-labelledby="problem-heading"
-          className="grid gap-8 rounded-3xl bg-cool-silver/40 p-5 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10"
-        >
-          <div>
-            <h2 id="problem-heading" className={titleClass}>
-              You paid for the click. The form lost the customer.
-            </h2>
-            <div className={`${textClass} mt-4 grid gap-3`}>
-              <p>
-                It’s 9:40 p.m. A homeowner’s AC just quit. They tap your site
-                and find a contact form and a promise that you’ll get back to
-                them.
-              </p>
-              <p>
-                They want to know if you cover their area, whether you can come
-                tomorrow and what happens next. So they open the next result.
-              </p>
-              <p>
-                By the time you check your phone, they’ve booked someone else.
-                You paid for that visit through ads, SEO or years of reputation.
-              </p>
-            </div>
-          </div>
-          <div>
-            <h2 className={titleClass}>Give your website a voice.</h2>
-            <p className={`${textClass} mt-4`}>
-              Onimisea builds your website and puts an assistant on it. Visitors
-              ask about your business by voice or text. The assistant finds out
-              what they need and books them onto your calendar.
-            </p>
-            <p className={`${textClass} mt-3 font-bold text-foreground`}>
-              You open your inbox and see the job.
+            <p className="mt-3 max-w-[65ch] site-body-copy text-pretty text-cool-silver">
+              Give homeowners a clear next step at each point, from deciding
+              whether you’re a fit to getting ready for the visit.
             </p>
           </div>
-        </section>
-
-        <section aria-labelledby="how-it-works">
-          <h2
-            id="how-it-works"
-            tabIndex={-1}
-            className={`${titleClass} ${anchorClass}`}
+          <ol
+            data-scroll-trail-guide=""
+            role="list"
+            className={`${styles.workflowSteps} relative mt-4 md:mx-auto md:mt-3 md:w-[88%]`}
           >
-            From question to booked estimate in four steps
-          </h2>
-          <ol className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-            {workflow.map(({ title, description }, index) => (
+            {workflow.map(({ icon: Icon, title, description }) => (
               <li
                 key={title}
-                className="rounded-2xl border border-midnight-navy/15 p-5 sm:p-6"
+                data-scroll-layout=""
+                className={styles.workflowStep}
               >
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-9 items-center justify-center rounded-full bg-midnight-navy font-heading font-bold text-primary-hover"
+                  data-scroll-trail-stop=""
+                  className={styles.workflowDot}
+                />
+                <div
+                  data-scroll-content=""
+                  className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 md:gap-5 lg:gap-7"
                 >
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-xl font-bold">{title}</h3>
-                <p className="mt-2 text-base/7 text-muted-foreground">
-                  {description}
-                </p>
+                  <div className="border-r border-solar-orange/70 py-1 pr-3 md:pr-5 lg:pr-7">
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={1.65}
+                      className="size-7 text-solar-orange md:size-10 lg:size-12"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="site-item-heading">{title}</h3>
+                    <p className="mt-2 max-w-[66ch] site-body-copy text-pretty text-cool-silver">
+                      {description}
+                    </p>
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+        <div aria-hidden="true" className={styles.sectionWave} />
+      </section>
 
-        <section
-          aria-label="What’s included and how you stay in control"
-          className="grid gap-8 lg:grid-cols-2 lg:gap-12"
-        >
-          <div className="sm:px-4 lg:py-7 lg:pl-0">
-            <h2 className={titleClass}>What’s included</h2>
-            <ul className="mt-5 grid gap-3 text-base/7 text-muted-foreground">
-              {included.map((item) => (
-                <li key={item} className="lg:flex lg:gap-3">
-                  <Check
-                    aria-hidden="true"
-                    className="inline size-5 shrink-0 align-middle text-foreground max-lg:mr-2 lg:mt-1"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-3xl bg-midnight-navy p-5 text-white sm:p-8">
-            <h2 className={`${titleClass} sm:text-3xl xl:text-4xl`}>
-              It says what you approved.
-            </h2>
-            <ul className="mt-5 grid gap-3 text-base/7 text-cool-silver">
-              {controls.map((item) => (
-                <li key={item} className="lg:flex lg:gap-3">
-                  <Check
-                    aria-hidden="true"
-                    className="inline size-5 shrink-0 align-middle text-primary-hover max-lg:mr-2 lg:mt-1"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="founder-heading"
-          className="mx-auto grid w-full max-w-5xl items-center gap-8 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-14"
-        >
-          <div
-            className={`${hero.frame} relative mx-auto w-full max-w-64 rounded-3xl lg:max-w-none`}
+      <section aria-labelledby="included-heading" className={styles.fullBleed}>
+        <div className="site-content py-(--site-section-padding)">
+          <h2 id="included-heading" className="site-section-heading">
+            What this does for your business.
+          </h2>
+          <ul
+            role="list"
+            className={`${styles.benefitsGrid} mt-5 grid gap-4 md:mt-7 md:grid-cols-2 md:gap-6 lg:grid-cols-12 lg:gap-8`}
           >
-            <Image
-              src="/images/about/ahmed-portrait-direct.png"
-              alt="Ahmed Tijani"
-              width={1122}
-              height={1402}
-              sizes="(min-width: 1024px) 288px, 256px"
-              className="relative z-10 h-auto w-full rounded-[inherit]"
-            />
-          </div>
-          <div>
-            <h2 id="founder-heading" className={titleClass}>
-              You work directly with me
-            </h2>
-            <p className={`${textClass} mt-4`}>
-              I’m Ahmed Tijani, a full-stack engineer with 7+ years of building
-              production software. At one fintech I was the only engineer on a
-              product that grew from zero to 6,700+ users.
-            </p>
-            <p className={`${textClass} mt-3`}>
-              I build your website, set up the assistant and run it after
-              launch.
-            </p>
-            <p className={`${textClass} mt-3`}>
-              I work remotely from Nigeria. Everything is fixed-price, written
-              down and delivered with clear updates, and we schedule calls
-              around your day.
-            </p>
-          </div>
-        </section>
+            {included.map(({ icon: Icon, title, description }) => (
+              <Card
+                as="li"
+                data-scroll-content=""
+                key={title}
+                className={`${styles.benefitCard} min-w-0 p-5 md:p-6 xl:rounded-[1.75rem] xl:p-8`}
+              >
+                <div className="grid size-11 place-items-center rounded-xl bg-deep-navy-black text-solar-orange md:size-12">
+                  <Icon
+                    aria-hidden="true"
+                    className="size-6"
+                    strokeWidth={1.75}
+                  />
+                </div>
+                <h3 className="mt-4 site-item-heading text-balance">{title}</h3>
+                <p className="mt-2 site-body-copy text-pretty text-muted-foreground">
+                  {description}
+                </p>
+              </Card>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        <section aria-labelledby="pricing">
+      <section aria-labelledby="controls-heading" className={styles.fullBleed}>
+        <div className="site-content py-(--site-section-padding)">
+          <h2 id="controls-heading" className="site-section-heading">
+            Every visit starts with{" "}
+            <span className={styles.accent}>the expectations you set.</span>
+          </h2>
+          <ul
+            role="list"
+            className="mt-5 grid site-body-copy text-pretty md:mt-7 md:grid-cols-2"
+          >
+            {controls.map((item) => (
+              <li
+                key={item}
+                className="border-midnight-navy/20 py-4 not-last:border-b md:px-[clamp(1rem,4vw,4rem)] md:py-5 md:odd:border-r md:nth-[-n+2]:pt-0 md:nth-last-2:border-b-0"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="pricing"
+        className={`${styles.darkBand} ${styles.pricing}`}
+      >
+        <div className={`${styles.darkContent} site-content md:px-[1%]`}>
           <h2
             id="pricing"
             tabIndex={-1}
-            className={`${titleClass} ${anchorClass}`}
+            className={`site-section-heading ${anchorClass}`}
           >
-            Simple pricing
+            Simple pricing.
           </h2>
-          <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-6">
-            <article className="rounded-3xl border border-midnight-navy/15 p-5 sm:p-8">
-              <h3 className="text-lg font-bold">One-time setup</h3>
-              <p className="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-                {setupPrice}
+          <div className="mt-5 grid gap-6 md:grid-cols-2 md:gap-0">
+            <div className="md:pr-[clamp(1.5rem,4vw,4rem)]">
+              <h3 className="site-item-heading">One-time setup</h3>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className={priceAmountClass}>{setupPrice}</span>{" "}
+                <span className={priceCadenceClass}>paid once</span>
               </p>
-              <p className="mt-4 text-base/7 text-muted-foreground sm:text-lg/8">
-                Your SEO-optimised website, the assistant, your approved
-                answers, calendar and CRM connection, testing and onboarding.
+              <p className="mt-3 max-w-[65ch] site-body-copy text-pretty text-cool-silver">
+                Setup includes optimization for Google and AI search, whether we
+                update your existing website or build a new one on your domain.
+                If we miss the launch date agreed in writing, you get your setup
+                fee back.
               </p>
-            </article>
-            <article className="rounded-3xl bg-midnight-navy p-5 text-white sm:p-8">
-              <h3 className="text-lg font-bold">Ongoing management</h3>
-              <p className="mt-2 font-heading text-4xl font-bold tracking-tight text-primary-hover sm:text-5xl">
-                {monthlyPrice}{" "}
-                <span className="font-sans text-base font-semibold tracking-normal text-cool-silver">
-                  per month
-                </span>
+            </div>
+            <div className="border-t border-cool-silver/40 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-[clamp(1.5rem,4vw,4rem)]">
+              <h3 className="site-item-heading">Ongoing management</h3>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className={`${priceAmountClass} ${hero.accent}`}>
+                  {monthlyPrice}
+                </span>{" "}
+                <span className={priceCadenceClass}>per month</span>
               </p>
-              <p className="mt-4 text-base/7 text-cool-silver sm:text-lg/8">
-                Hosting, monitoring, updates, voice and text chat, email support
-                and a monthly performance report.
+              <p className="mt-3 max-w-[65ch] site-body-copy text-pretty text-cool-silver">
+                Take website upkeep off your plate and have someone to turn to
+                when things change. Each month, see which inquiries fit your
+                business and how many turned into scheduled visits.
               </p>
-            </article>
+            </div>
           </div>
-        </section>
+          <p className="mt-10 site-supporting-copy text-pretty text-cool-silver">
+            Divide the {firstYearPrice} first-year price for setup and 12 months
+            by what a typical job earns after direct costs. Round up to see how
+            many extra jobs would cover the cost. Your proposal explains what’s
+            included and any additional charges before you pay.
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className={`${styles.sectionWave} ${styles.pricingWave}`}
+        />
+      </section>
 
-        <section
-          aria-labelledby="start-heading"
-          className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16"
-        >
-          <div>
-            <h2 id="start-heading" className={titleClass}>
-              How to start
+      <div className={styles.fullBleed}>
+        <div className="site-content grid gap-y-(--section-gap) py-(--site-section-padding)">
+          <section aria-labelledby="start-heading">
+            <div className="grid items-center gap-3 md:grid-cols-2 md:gap-6 lg:gap-8">
+              <h2 id="start-heading" className="site-section-heading">
+                How to start.
+              </h2>
+              <p className="site-body-copy text-pretty md:pl-6 lg:pl-8">
+                Bring your website link if you have one, an example of a job
+                you’d like more of, and a question homeowners often ask before
+                they book.
+              </p>
+            </div>
+            <ol
+              role="list"
+              className="mt-6 grid gap-5 md:mt-8 md:grid-cols-2 md:gap-[clamp(1.5rem,4vw,4rem)]"
+            >
+              {startSteps.map(({ title, description }, index) => (
+                <li key={title}>
+                  <div
+                    aria-hidden="true"
+                    className="flex items-center gap-3 font-heading site-item-heading text-[color:color-mix(in_srgb,var(--color-solar-orange)_65%,var(--color-midnight-navy))] tabular-nums after:h-px after:flex-1 after:bg-solar-orange"
+                  >
+                    0{index + 1}
+                  </div>
+                  <h3 className="mt-2 site-item-heading">{title}</h3>
+                  <p className="mt-2 site-body-copy text-pretty">
+                    {description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="faq">
+            <h2
+              id="faq"
+              tabIndex={-1}
+              className={`site-section-heading ${anchorClass} mb-4 md:mb-5`}
+            >
+              FAQ.
             </h2>
-            <p className={`${textClass} mt-4`}>
-              In 20 minutes we look at how enquiries reach you today and whether
-              the service fits your business.
-            </p>
-          </div>
-          <ol className="grid list-inside list-decimal gap-3 text-base/7 text-muted-foreground marker:font-bold marker:text-foreground sm:text-lg/8 lg:list-outside lg:pl-6">
-            <li>
-              <strong className="text-foreground">
-                Start with a 20-minute discovery call.
-              </strong>
-            </li>
-            <li>
-              <strong className="text-foreground">
-                We send a fixed proposal
-              </strong>{" "}
-              with the scope, the price and a launch date.
-            </li>
-            <li>
-              <strong className="text-foreground">We build it.</strong> We set
-              up the site and assistant, test them with you and launch on the
-              agreed date.
-            </li>
-          </ol>
-        </section>
-
-        <section aria-labelledby="faq" className="mx-auto w-full max-w-3xl">
-          <h2
-            id="faq"
-            tabIndex={-1}
-            className={`${titleClass} ${anchorClass} mb-6`}
-          >
-            FAQ
-          </h2>
-          <Questions items={faq} />
-        </section>
+            {/* Without JavaScript the panels cannot open, so show them all. */}
+            <noscript>
+              {/* Tailwind hides [hidden] with a layered !important, so match its layer. */}
+              <style>{`@layer base{[data-slot="accordion-content"][hidden]{display:block!important;height:auto!important}}`}</style>
+            </noscript>
+            <Accordion>
+              <div className="grid md:grid-cols-2 md:gap-[clamp(2rem,5.5vw,5rem)]">
+                <Questions items={faq.slice(0, faqColumnBreak)} />
+                <Questions items={faq.slice(faqColumnBreak)} />
+              </div>
+            </Accordion>
+          </section>
+        </div>
       </div>
 
       <section
+        id="ask-sera"
         className={`${hero.surface} ${hero.reversed}`}
         aria-labelledby="final-heading"
       >
         <div aria-hidden="true" className={hero.trails} />
-        <div className="site-content pt-20 pb-14 text-center md:pt-24 md:pb-20 lg:pt-32">
-          <h2 id="final-heading" className={titleClass}>
-            Your next customer is on your website{" "}
-            <span className={hero.accent}>tonight.</span>
+        <div className="site-content pt-20 pb-14 text-center md:pt-24 md:pb-20 lg:pt-36 lg:pb-24">
+          <h2 id="final-heading" className="site-section-heading">
+            See where you could{" "}
+            <span className={hero.accent}>win more work.</span>
           </h2>
-          <p className="mt-4 text-base/7 text-cool-silver sm:text-lg/8">
-            Find out what happens when they can ask a question and get an
-            answer.
+          <p className="mx-auto mt-4 max-w-2xl site-body-copy text-pretty text-cool-silver">
+            Sera is coming soon. When it’s ready, you can type or speak through
+            Ask Sera to ask what this service costs, how it works with your
+            current website or booking system, or a question your customers ask
+            before they book.
           </p>
-          <LinkButton
-            href="#assistant-demo"
-            variant="outline-brand"
-            size="lg"
-            className="mt-6 min-h-11 px-5"
-          >
-            See the assistant demo
-          </LinkButton>
+          <p className="mx-auto mt-3 max-w-2xl site-body-copy text-pretty text-cool-silver">
+            You’ll also be able to book a 20-minute call with Ahmed. You’ll pick
+            a time shown in your time zone and check it with your email address
+            before it’s booked.
+          </p>
+          <blockquote className="mt-3 site-body-copy text-pretty text-white">
+            “Do you serve my ZIP code, and can I schedule a visit next week?”
+          </blockquote>
+          <AskSeraButton variant="outline-brand" className="mt-6 px-5" />
         </div>
       </section>
-    </>
+    </div>
   )
 }

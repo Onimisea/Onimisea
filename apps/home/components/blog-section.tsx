@@ -1,9 +1,4 @@
 import Image from "next/image"
-import { Fragment } from "react"
-
-import trail from "@/app/homepage-trail.module.css"
-
-import { HomepageTrailTurn } from "./homepage-trail-turn"
 import { SiteLinkButton } from "./site-link-button"
 
 export const blogIntro =
@@ -40,79 +35,80 @@ const posts = [
 
 export function BlogPosts({ preview = false }: { preview?: boolean }) {
   const Heading = preview ? "h3" : "h2"
+  const imageSizes = preview
+    ? "(min-width: 100rem) 835px, (min-width: 64rem) 52vw, (min-width: 46.67rem) 42rem, 90vw"
+    : "(min-width: 100rem) 696px, (min-width: 64rem) 44vw, (min-width: 46.67rem) 42rem, 90vw"
 
   return posts.map((post, index) => {
     const imageOnRight = index % 2 === 1
-    const postRail = imageOnRight ? trail.blogSecondPost : trail.blogFirstPost
+    const previewColumns = imageOnRight
+      ? "lg:grid-cols-[2fr_3fr]"
+      : "lg:grid-cols-[3fr_2fr]"
+    const columns = preview ? previewColumns : "lg:grid-cols-2"
 
     return (
-      <Fragment key={post.id}>
-        {preview && imageOnRight && (
-          <HomepageTrailTurn className={trail.blogTurn} />
-        )}
-        <article
-          aria-labelledby={post.id}
-          data-trail-part={preview ? "rail" : undefined}
-          className={`grid items-center gap-6 lg:gap-12 ${imageOnRight ? "lg:grid-cols-[2fr_3fr]" : "lg:grid-cols-[3fr_2fr]"} ${preview ? `${trail.rail} ${postRail}` : ""}`}
+      <article
+        key={post.id}
+        aria-labelledby={post.id}
+        className={`grid items-center gap-6 lg:gap-12 ${columns}`}
+      >
+        <Image
+          {...post.image}
+          sizes={imageSizes}
+          className={`h-auto w-full max-w-2xl rounded-2xl max-lg:mx-auto lg:max-w-none ${imageOnRight ? "lg:order-last" : ""}`}
+        />
+        <div
+          data-scroll-content=""
+          className={`max-lg:mx-auto max-lg:max-w-2xl max-lg:text-center ${preview ? "" : "lg:grid lg:content-center lg:self-stretch"}`}
         >
-          <Image
-            {...post.image}
-            sizes="(min-width: 100rem) 835px, (min-width: 64rem) 52vw, (min-width: 46.67rem) 42rem, 90vw"
-            className={`h-auto w-full max-w-2xl rounded-2xl max-lg:mx-auto lg:max-w-none ${imageOnRight ? "lg:order-last" : ""}`}
-          />
-          <div className="max-lg:mx-auto max-lg:max-w-2xl max-lg:text-center">
-            <Heading
-              id={post.id}
-              tabIndex={preview ? undefined : -1}
-              className="scroll-mt-8 rounded-sm text-3xl font-bold tracking-tight text-balance focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-4xl"
+          <Heading
+            id={post.id}
+            tabIndex={preview ? undefined : -1}
+            className="scroll-mt-8 rounded-sm text-3xl font-bold tracking-tight text-balance focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-4xl"
+          >
+            {post.title}
+          </Heading>
+          <p className="mt-4 site-body-copy text-muted-foreground lg:text-justify">
+            {post.summary}
+          </p>
+          {preview && (
+            <SiteLinkButton
+              href={`/blog#${post.id}`}
+              variant="brand"
+              size="lg"
+              className="mt-6 min-h-12 max-w-full px-6 text-base font-semibold whitespace-normal"
             >
-              {post.title}
-            </Heading>
-            <p className="mt-4 text-base/7 text-muted-foreground sm:text-lg/8 lg:text-justify">
-              {post.summary}
-            </p>
-            {preview && (
-              <SiteLinkButton
-                href={`/blog#${post.id}`}
-                aria-label={post.linkLabel}
-                variant="brand"
-                size="lg"
-                className="mt-6 min-h-12 px-6 text-base font-semibold"
-              >
-                Read more
-              </SiteLinkButton>
-            )}
-          </div>
-        </article>
-      </Fragment>
+              {post.linkLabel}
+            </SiteLinkButton>
+          )}
+        </div>
+      </article>
     )
   })
 }
 
 export function BlogSection() {
   return (
-    <section id="blog" aria-labelledby="blog-heading" className={trail.blog}>
-      <div
-        data-trail-part="rail"
-        className={`${trail.rail} ${trail.blogIntro} grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-12`}
-      >
+    <section
+      id="blog"
+      aria-labelledby="blog-heading"
+      className="mt-(--section-gap) pt-(--site-section-padding)"
+    >
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-12">
         <h2
           id="blog-heading"
           className="text-3xl font-bold tracking-tight text-balance mobile-lg:text-4xl sm:text-5xl xl:text-6xl"
         >
           Building WeFit and FashienOS
         </h2>
-        <p className="max-w-xl text-base/7 text-muted-foreground max-lg:mx-auto sm:text-xl/8 lg:text-justify">
+        <p className="max-w-xl site-lead-copy text-muted-foreground max-lg:mx-auto lg:text-justify">
           {blogIntro}
         </p>
       </div>
 
-      <div
-        aria-hidden="true"
-        data-trail-part="rail"
-        className={`${trail.rail} ${trail.blogIntroGap}`}
-      />
-      <BlogPosts preview />
+      <div className="mt-10 grid gap-12 lg:mt-12">
+        <BlogPosts preview />
+      </div>
     </section>
   )
 }

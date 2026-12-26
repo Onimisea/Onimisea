@@ -2,11 +2,17 @@
 
 import { Button } from "@workspace/ui/components/button"
 import {
+  Popover,
+  PopoverDialog,
+  PopoverTrigger,
+} from "@workspace/ui/components/popover"
+import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react"
 
@@ -71,7 +77,8 @@ export function LegalContents({
   const [activeId, setActiveId] = useState(items[0]?.id)
   const [isOpen, setIsOpen] = useState(false)
   const [panelSpace, setPanelSpace] = useState({
-    centerOffset: 0,
+    top: 0,
+    left: 0,
     maxWidth: 320,
     maxHeight: 480,
   })
@@ -149,13 +156,15 @@ export function LegalContents({
       bottom - panelHeight / 2
     )
     const next = {
-      centerOffset: Math.round(panelCenter - buttonCenter),
+      top: buttonCenter + Math.round(panelCenter - buttonCenter),
+      left: control.right + 8,
       maxWidth,
       maxHeight,
     }
 
     setPanelSpace((current) =>
-      current.centerOffset === next.centerOffset &&
+      current.top === next.top &&
+      current.left === next.left &&
       current.maxWidth === next.maxWidth &&
       current.maxHeight === next.maxHeight
         ? current
@@ -175,28 +184,9 @@ export function LegalContents({
       if (desktop.matches) setIsOpen(false)
     }
 
-    function closeOnOutside(event: Event) {
-      if (
-        event.target instanceof Node &&
-        !controlRef.current?.contains(event.target)
-      ) {
-        setIsOpen(false)
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return
-      event.preventDefault()
-      setIsOpen(false)
-      buttonRef.current?.focus({ preventScroll: true })
-    }
-
     desktop.addEventListener("change", closeOnDesktop)
     window.addEventListener("scroll", measurePanel, { passive: true })
     window.addEventListener("resize", measurePanel)
-    document.addEventListener("pointerdown", closeOnOutside)
-    document.addEventListener("focusin", closeOnOutside)
-    document.addEventListener("keydown", closeOnEscape)
     const panelObserver = new ResizeObserver(measurePanel)
     if (panelRef.current) panelObserver.observe(panelRef.current)
     closeOnDesktop()
@@ -205,9 +195,6 @@ export function LegalContents({
       desktop.removeEventListener("change", closeOnDesktop)
       window.removeEventListener("scroll", measurePanel)
       window.removeEventListener("resize", measurePanel)
-      document.removeEventListener("pointerdown", closeOnOutside)
-      document.removeEventListener("focusin", closeOnOutside)
-      document.removeEventListener("keydown", closeOnEscape)
     }
   }, [isOpen, measurePanel])
 
@@ -225,6 +212,7 @@ export function LegalContents({
         className="mx-auto grid w-full max-w-3xl gap-10 py-10 text-left mobile-xl:py-12 md:gap-12 md:py-16 lg:max-w-none lg:grid-cols-[minmax(0,18rem)_minmax(0,48rem)] lg:items-start lg:justify-center lg:gap-x-12 lg:py-20 xl:gap-x-20"
       >
         <nav
+          data-scroll-sidebar=""
           aria-label="On this page"
           className="hidden rounded-2xl bg-midnight-navy p-6 text-cool-silver [--ring:white] lg:sticky lg:top-8 lg:block lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto"
         >
@@ -243,47 +231,58 @@ export function LegalContents({
 
       <div
         ref={controlRef}
+        data-scroll-sidebar=""
         className="sticky bottom-[calc(50dvh_-_1.375rem)] z-40 ml-[calc(max(0.25rem,env(safe-area-inset-left))_-_5vw)] w-fit lg:hidden"
       >
-        <Button
-          ref={buttonRef}
-          aria-label="Table of contents"
-          aria-expanded={isOpen}
-          aria-controls="legal-mobile-contents"
-          variant="outline-brand"
-          size="lg"
-          onPress={() => {
-            if (!isOpen) measurePanel()
-            setIsOpen(!isOpen)
-          }}
-          className="min-h-11 rounded-full bg-midnight-navy px-5 font-bold shadow-md"
-        >
-          TOC
-        </Button>
-
-        <nav
-          ref={panelRef}
-          id="legal-mobile-contents"
-          aria-label="On this page"
-          hidden={!isOpen}
-          style={{
-            top: `calc(50% + ${panelSpace.centerOffset}px)`,
-            maxWidth: panelSpace.maxWidth,
-            maxHeight: panelSpace.maxHeight,
-          }}
-          className="absolute left-full ml-2 w-max -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-cool-silver/20 bg-midnight-navy p-4 text-cool-silver shadow-lg [--ring:white]"
-        >
-          <h2 className="border-b border-cool-silver/20 pb-3 text-lg font-bold text-white">
-            On this page
-          </h2>
-          {isOpen && (
-            <ContentsLinks
-              items={items}
-              activeId={activeId}
-              onSelect={selectSection}
-            />
-          )}
-        </nav>
+        <PopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+          <Button
+            ref={buttonRef}
+            aria-label="Table of contents"
+            variant="outline-brand"
+            size="lg"
+            className="min-h-11 rounded-full bg-midnight-navy px-5 font-bold shadow-md"
+          >
+            TOC
+          </Button>
+          <Popover
+            placement="right"
+            restoreFocus={buttonRef}
+            shouldSkipAnimation
+            shouldFlip={false}
+            className="fixed! top-(--legal-popover-top)! right-auto! bottom-auto! left-(--legal-popover-left)! z-40! max-h-none! w-max -translate-y-1/2 bg-transparent p-0 text-base text-cool-silver shadow-none"
+            style={
+              {
+                "--legal-popover-top": `${panelSpace.top}px`,
+                "--legal-popover-left": `${panelSpace.left}px`,
+                maxWidth: panelSpace.maxWidth,
+              } as CSSProperties
+            }
+          >
+            <PopoverDialog
+              aria-labelledby="legal-mobile-contents-heading"
+              className="outline-none"
+            >
+              <nav
+                ref={panelRef}
+                aria-label="On this page"
+                style={{ maxHeight: panelSpace.maxHeight }}
+                className="overflow-y-auto overscroll-contain rounded-2xl border border-cool-silver/20 bg-midnight-navy p-4 shadow-lg [--ring:white]"
+              >
+                <h2
+                  id="legal-mobile-contents-heading"
+                  className="border-b border-cool-silver/20 pb-3 text-lg font-bold text-white"
+                >
+                  On this page
+                </h2>
+                <ContentsLinks
+                  items={items}
+                  activeId={activeId}
+                  onSelect={selectSection}
+                />
+              </nav>
+            </PopoverDialog>
+          </Popover>
+        </PopoverTrigger>
       </div>
     </div>
   )

@@ -1,12 +1,22 @@
 import { LegalDocument, type LegalSection } from "@/components/legal-document"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
+import { pageMetadata } from "@/lib/page-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy | Onimisea",
   description:
     "Learn how Onimisea and Sera use, protect and retain personal information when you visit our website or enquire about our services.",
-}
+})
 
 const sections: readonly [LegalSection, ...LegalSection[]] = [
   {
@@ -179,90 +189,94 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           the providers that help us operate Onimisea. Each provider receives
           the information necessary for the function it performs.
         </p>
-        <div className="overflow-hidden rounded-xl border border-midnight-navy/15">
-          <table className="w-full table-fixed border-collapse text-left text-sm/6 sm:text-base/7">
-            <thead className="bg-midnight-navy text-white">
-              <tr>
-                <th scope="col" className="w-[38%] px-2 py-3 align-top sm:px-4">
-                  Service provider
-                </th>
-                <th scope="col" className="px-2 py-3 align-top sm:px-4">
-                  Information used and purpose
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t border-midnight-navy/15">
-                <th
-                  scope="row"
-                  className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
-                >
-                  <a href="https://www.retellai.com/legal/privacy-policy">
-                    Retell AI
-                  </a>{" "}
-                  and its{" "}
-                  <a href="https://trust.retellai.com/subprocessors">
-                    service providers
-                  </a>
-                </th>
-                <td className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                  Temporary processing of voice or text to understand questions
-                  and generate responses, with Zero Data Retention enabled.
-                </td>
-              </tr>
-              <tr className="border-t border-midnight-navy/15">
-                <th
-                  scope="row"
-                  className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
-                >
-                  <a href="https://cal.com/privacy">Cal.com</a>
-                </th>
-                <td className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                  Name, email address, selected time and any other details
-                  required to arrange or manage an appointment.
-                </td>
-              </tr>
-              <tr className="border-t border-midnight-navy/15">
-                <th
-                  scope="row"
-                  className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
-                >
-                  <a href="https://resend.com/legal/privacy-policy">Resend</a>
-                </th>
-                <td className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                  Email addresses and the relevant message content, such as an
-                  enquiry summary or notification, to deliver emails.
-                </td>
-              </tr>
-              <tr className="border-t border-midnight-navy/15">
-                <th
-                  scope="row"
-                  className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
-                >
-                  <a href="https://www.cloudflare.com/privacypolicy/">
-                    Cloudflare
-                  </a>
-                </th>
-                <td className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                  Website request and traffic information, such as IP addresses
-                  and performance data, to host, deliver and secure the site.
-                </td>
-              </tr>
-              <tr className="border-t border-midnight-navy/15">
-                <th
-                  scope="row"
-                  className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
-                >
-                  Our hosting and data storage providers
-                </th>
-                <td className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                  The information needed to maintain our application and
-                  database, including relevant enquiry and appointment records.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <Table
+          containerClassName="overflow-hidden rounded-xl border border-midnight-navy/15"
+          className="table-fixed border-collapse text-left text-sm/6 sm:text-base/7"
+        >
+          <TableHeader className="bg-midnight-navy text-white">
+            <TableRow>
+              <TableHead
+                scope="col"
+                className="w-[38%] px-2 py-3 align-top sm:px-4"
+              >
+                Service provider
+              </TableHead>
+              <TableHead scope="col" className="px-2 py-3 align-top sm:px-4">
+                Information used and purpose
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow className="border-t border-midnight-navy/15">
+              <TableHead
+                scope="row"
+                className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
+              >
+                <a href="https://www.retellai.com/legal/privacy-policy">
+                  Retell AI
+                </a>{" "}
+                and its{" "}
+                <a href="https://trust.retellai.com/subprocessors">
+                  service providers
+                </a>
+              </TableHead>
+              <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
+                Temporary processing of voice or text to understand questions
+                and generate responses, with Zero Data Retention enabled.
+              </TableCell>
+            </TableRow>
+            <TableRow className="border-t border-midnight-navy/15">
+              <TableHead
+                scope="row"
+                className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
+              >
+                <a href="https://cal.com/privacy">Cal.com</a>
+              </TableHead>
+              <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
+                Name, email address, selected time and any other details
+                required to arrange or manage an appointment.
+              </TableCell>
+            </TableRow>
+            <TableRow className="border-t border-midnight-navy/15">
+              <TableHead
+                scope="row"
+                className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
+              >
+                <a href="https://resend.com/legal/privacy-policy">Resend</a>
+              </TableHead>
+              <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
+                Email addresses and the relevant message content, such as an
+                enquiry summary or notification, to deliver emails.
+              </TableCell>
+            </TableRow>
+            <TableRow className="border-t border-midnight-navy/15">
+              <TableHead
+                scope="row"
+                className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
+              >
+                <a href="https://www.cloudflare.com/privacypolicy/">
+                  Cloudflare
+                </a>
+              </TableHead>
+              <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
+                Website request and traffic information, such as IP addresses
+                and performance data, to host, deliver and secure the site.
+              </TableCell>
+            </TableRow>
+            <TableRow className="border-t border-midnight-navy/15">
+              <TableHead
+                scope="row"
+                className="px-2 py-3 align-top font-semibold [overflow-wrap:anywhere] text-foreground sm:px-4"
+              >
+                Our hosting and data storage providers
+              </TableHead>
+              <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
+                The information needed to maintain our application and database,
+                including relevant enquiry and appointment records.
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
         <p>
           We may disclose information when required by law or when necessary to
           protect legal rights or the security of our services. Some of our
@@ -309,10 +323,20 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
         </p>
         <p>
           We keep the data of businesses using our managed services separate
-          from the information of other businesses. Where we operate an AI
-          Talking Website for a client, that business determines how its own
-          visitors' information is used under its privacy policy and our agreed
-          data-processing arrangements.
+          from the information of other businesses. Where we operate an
+          AI-optimised Website for a client, that business determines how its
+          own visitors' information is used under its privacy policy and our
+          agreed data-processing arrangements.
+        </p>
+        <p>
+          Clients who already use a booking or customer management (CRM) system,
+          such as Jobber or Housecall Pro, keep that system. We can add their
+          existing booking form to the website we manage. Information a visitor
+          enters in that form goes to the booking provider through the client's
+          own account and is handled under the client's and the provider's
+          privacy policies. Cal.com handles this information only when the
+          client uses Cal.com for bookings. If a client asks us to send enquiry
+          details to their CRM, we share the details needed for that purpose.
         </p>
       </>
     ),
@@ -368,8 +392,8 @@ export default function PrivacyPage() {
       title="Privacy"
       titleAccent="Policy"
       readLabel="Read the privacy policy"
-      lastUpdated="22 December 2026"
-      updatedDateTime="2026-12-22"
+      lastUpdated="23 December 2026"
+      updatedDateTime="2026-12-23"
       sections={sections}
     />
   )
