@@ -152,6 +152,15 @@ test("service structured data matches the visible offer", async () => {
   const visible = withoutScripts(body)
   assert.equal(service.name, "AI-optimised Website")
   assert.ok(visible.includes(service.name))
+  assert.deepEqual(
+    service.offers.map((offer) => offer.price),
+    [797, 375]
+  )
+  assert.match(service.description, /browser-based voice assistant/)
+  assert.doesNotMatch(
+    service.description,
+    /introductory|pricing (?:will )?change(?:s)? after/i
+  )
   for (const offer of service.offers) {
     assert.equal(offer.priceCurrency, "USD")
     assert.ok(visible.includes(`$${offer.price}`), offer.price)
@@ -163,6 +172,27 @@ test("the offer name is used on the homepage and service page", async () => {
     const html = withoutScripts((await get(path)).body)
     assert.match(html, /AI-optimised Website/, path)
     assert.doesNotMatch(html, /Managed AI Website|AI Talking Website/, path)
+  }
+})
+
+test("offer lists setup and monthly rates without invented terms and Sera is voice-only", async () => {
+  for (const path of ["/", "/services/managed-ai-website"]) {
+    const html = withoutScripts((await get(path)).body)
+    assert.ok(html.includes("$797"), path)
+    assert.ok(html.includes("$375"), path)
+    assert.doesNotMatch(
+      html,
+      /\$5,297|first.year|12 months|introductory (?:pricing|rates|offer)|pricing (?:will )?change(?:s)? after/i,
+      path
+    )
+  }
+  for (const path of paths) {
+    const html = withoutScripts((await get(path)).body)
+    assert.doesNotMatch(
+      html,
+      /voice or text|voice and text|speak or type|type or speak|text instead of voice/i,
+      path
+    )
   }
 })
 
@@ -183,7 +213,7 @@ test("every FAQ answer is in the server HTML", async () => {
   assert.ok(html.match(/aria-expanded=/g)?.length >= 17)
   for (const answer of [
     "It suits home-service businesses",
-    "Divide the $5,297 first-year price",
+    "Divide the current $375 monthly management fee",
   ])
     assert.ok(html.includes(answer), answer)
 })
@@ -274,7 +304,11 @@ test("Ask Sera has a shareable explanation that is honest", async () => {
   const html = withoutScripts((await get("/services/managed-ai-website")).body)
   const section = html.match(/<section[^>]+id="ask-sera".*?<\/section>/s)?.[0]
   assert.ok(section)
-  for (const fact of [/coming soon/, /type or speak/, /20-minute call/])
+  for (const fact of [
+    /coming soon/,
+    /browser voice assistant/,
+    /30-minute call/,
+  ])
     assert.match(section, fact)
 })
 
@@ -308,13 +342,27 @@ test("the blog lists posts as cards, keeping the addresses the homepage links to
   const html = withoutScripts((await get("/blog")).body)
   assert.doesNotMatch(html, /Latest articles|All articles/)
   for (const id of ["health-map", "bespoke-orders"])
-    assert.match(html, new RegExp(`<article[^>]*aria-labelledby="${id}"[^>]*data-slot="card"|<article[^>]*data-slot="card"[^>]*aria-labelledby="${id}"`))
+    assert.match(
+      html,
+      new RegExp(
+        `<article[^>]*aria-labelledby="${id}"[^>]*data-slot="card"|<article[^>]*data-slot="card"[^>]*aria-labelledby="${id}"`
+      )
+    )
 })
 
 test("the sitemap lists every published post with the date it last changed", async () => {
   const listing = withoutScripts((await get("/blog")).body)
-  const posts = [...new Set([...listing.matchAll(/href="(\/blog\/[a-z0-9-]+)"/g)].map((match) => match[1]))]
+  const posts = [
+    ...new Set(
+      [...listing.matchAll(/href="(\/blog\/[a-z0-9-]+)"/g)].map(
+        (match) => match[1]
+      )
+    ),
+  ]
   const sitemap = (await get("/sitemap.xml")).body
   for (const path of posts)
-    assert.match(sitemap, new RegExp(`<loc>https://onimisea\\.com${path}</loc>\\s*<lastmod>`))
+    assert.match(
+      sitemap,
+      new RegExp(`<loc>https://onimisea\\.com${path}</loc>\\s*<lastmod>`)
+    )
 })

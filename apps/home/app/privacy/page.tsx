@@ -51,7 +51,7 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
         <ul>
           <li>
             <strong>Conversation information.</strong> Sera processes your
-            questions, messages and voice input during the conversation. We
+            spoken questions and microphone audio during the conversation. We
             retain a brief summary of relevant details to understand your
             enquiry and assist you.
           </li>
@@ -145,11 +145,11 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
     content: (
       <>
         <p>
-          Sera is Onimisea's AI assistant. It processes your voice or text to
-          understand your question and generate a response using information we
-          have approved. It may ask follow-up questions to clarify your needs,
-          assess whether we can help and collect details necessary for your
-          enquiry.
+          Sera is Onimisea's browser-based voice assistant. It processes your
+          voice to understand your question and generate a response using
+          information we have approved. It may ask follow-up questions to
+          clarify your needs, assess whether we can help and collect details
+          necessary for your enquiry.
         </p>
         <p>
           Before you start using Sera, we explain how your information will be
@@ -159,15 +159,17 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           or booking. You may stop the conversation at any time.
         </p>
         <p>
-          Sera uses Retell AI with Zero Data Retention enabled for voice and
-          text conversations. Retell temporarily processes conversation audio
-          and text to generate responses and deletes recordings, full
-          transcripts and conversation logs after processing. Retell may retain
-          limited technical metadata needed to operate the service. Onimisea
-          retains only the relevant information Sera collects and a short
-          conversation summary for the purposes described in this policy. We do
-          not keep voice recordings or full conversation transcripts. You may
-          choose text instead of voice.
+          When Sera launches, it will use Retell AI with Zero Data Retention
+          enabled for browser voice conversations. Retell temporarily processes
+          conversation audio and speech-derived text to generate responses and
+          deletes recordings, full transcripts and conversation logs after
+          processing. Retell may retain limited technical metadata needed to
+          operate the service. Onimisea retains only the relevant information
+          Sera collects and a short conversation summary for the purposes
+          described in this policy. We do not keep voice recordings or full
+          conversation transcripts. You may decline microphone access or stop
+          the voice conversation at any time. Public website information remains
+          available without Sera.
         </p>
         <p>
           Sera may use automated assessments to establish whether an enquiry is
@@ -221,8 +223,9 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
                 </a>
               </TableHead>
               <TableCell className="px-2 py-3 align-top [overflow-wrap:anywhere] sm:px-4">
-                Temporary processing of voice or text to understand questions
-                and generate responses, with Zero Data Retention enabled.
+                Temporary processing of voice audio and speech-derived text to
+                understand questions and generate responses, with Zero Data
+                Retention required before launch.
               </TableCell>
             </TableRow>
             <TableRow className="border-t border-midnight-navy/15">
@@ -392,8 +395,8 @@ export default function PrivacyPage() {
       title="Privacy"
       titleAccent="Policy"
       readLabel="Read the privacy policy"
-      lastUpdated="23 December 2026"
-      updatedDateTime="2026-12-23"
+      lastUpdated="27 December 2026"
+      updatedDateTime="2026-12-27"
       sections={sections}
     />
   )

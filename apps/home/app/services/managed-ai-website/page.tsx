@@ -21,7 +21,6 @@ import hero from "../../hero.module.css"
 import {
   controls,
   faq,
-  firstYearPrice,
   included,
   monthlyPrice,
   setupPrice,
@@ -40,7 +39,7 @@ const faqColumnBreak = Math.ceil(faq.length / 2)
 export const metadata: Metadata = pageMetadata({
   path: "/services/managed-ai-website",
   title: `${offer.name} for Home Services | Onimisea`,
-  description: `New and existing websites optimized for Google and AI search. Help local homeowners find you and book a visit. ${setupPrice} setup, ${monthlyPrice}/month.`,
+  description: `Websites optimized for Google and AI search with voice appointment booking. ${setupPrice} setup, ${monthlyPrice}/month.`,
 })
 
 type Question = { question: string; answer: string }
@@ -93,8 +92,8 @@ export default function ManagedAIWebsitePage() {
               Whether we improve your existing website or build you a new one,
               we optimize it for Google and AI search. That helps more local
               homeowners find you when they need your services and schedule a
-              visit while you’re on a job. Homeowners can ask a question by
-              voice or text and book a visit, day or night.
+              visit while you’re on a job. Homeowners can speak with your
+              website’s voice assistant and book a visit, day or night.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
               <SiteLinkButton
@@ -320,11 +319,15 @@ export default function ManagedAIWebsitePage() {
               </p>
             </div>
           </div>
-          <p className="mt-10 site-supporting-copy text-pretty text-cool-silver">
-            Divide the {firstYearPrice} first-year price for setup and 12 months
-            by what a typical job earns after direct costs. Round up to see how
-            many extra jobs would cover the cost. Your proposal explains what’s
-            included and any additional charges before you pay.
+          <p className="mt-8 site-supporting-copy text-pretty text-cool-silver">
+            Your written proposal confirms the applicable rates, what’s included
+            and any additional charges before you pay.
+          </p>
+          <p className="mt-3 site-supporting-copy text-pretty text-cool-silver">
+            Divide the current {monthlyPrice} monthly management fee by what a
+            typical job earns after direct costs. Round up to see how many extra
+            jobs would cover the current monthly fee. Factor in setup
+            separately.
           </p>
         </div>
         <div
@@ -402,13 +405,13 @@ export default function ManagedAIWebsitePage() {
             <span className={hero.accent}>win more work.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl site-body-copy text-pretty text-cool-silver">
-            Sera is coming soon. When it’s ready, you can type or speak through
-            Ask Sera to ask what this service costs, how it works with your
-            current website or booking system, or a question your customers ask
-            before they book.
+            Sera is coming soon. When it’s ready, select Ask Sera to speak with
+            our browser voice assistant about what this service costs, how it
+            works with your current website or booking system, or a question
+            your customers ask before they book.
           </p>
           <p className="mx-auto mt-3 max-w-2xl site-body-copy text-pretty text-cool-silver">
-            You’ll also be able to book a 20-minute call with Ahmed. You’ll pick
+            You’ll also be able to book a 30-minute call with Ahmed. You’ll pick
             a time shown in your time zone and check it with your email address
             before it’s booked.
           </p>

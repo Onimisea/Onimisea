@@ -14,7 +14,7 @@ export const offer = {
   name: "AI-optimised Website",
   category: "Managed website for home-service businesses",
   description:
-    "A managed website, new or improved, optimised for Google and AI search, that helps local homeowners find a business and book a visit by voice or text.",
+    "A managed website, new or improved, optimised for Google and AI search, that helps local homeowners find a business and book a visit through a browser-based voice assistant.",
   setupPrice: 797,
   monthlyPrice: 375,
 }

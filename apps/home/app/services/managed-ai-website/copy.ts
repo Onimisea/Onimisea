@@ -15,9 +15,6 @@ import { formatUsd, offer } from "@/lib/site"
 
 export const setupPrice = formatUsd(offer.setupPrice)
 export const monthlyPrice = formatUsd(offer.monthlyPrice)
-export const firstYearPrice = formatUsd(
-  offer.setupPrice + 12 * offer.monthlyPrice
-)
 
 export const workflow = [
   {
@@ -75,7 +72,7 @@ export const included = [
     icon: MessageCircleMore,
     title: "Make the most of after-hours interest.",
     description:
-      "Give homeowners a way to move forward while you’re with another customer or done for the day. You can finish the job in front of you while people are still deciding who to hire.",
+      "Let homeowners speak with your website’s voice assistant while you’re with another customer or done for the day. You can finish the job in front of you while people are still deciding who to hire.",
   },
   {
     icon: Calendar,
@@ -108,11 +105,12 @@ export const startSteps = [
   {
     title: "Talk through where you’re losing work",
     description:
-      "Once Sera is ready, use Ask Sera to book a 20-minute call with Ahmed. We’ll look at how homeowners find you, which inquiries you want more of, and where people tend to drop off before they book.",
+      "Once Sera is ready, use Ask Sera to book a 30-minute call with Ahmed. We’ll look at how homeowners find you, which inquiries you want more of, and where people tend to drop off before they book.",
   },
   {
     title: "Know what you’re paying for",
-    description: `Before you pay, you’ll see what we’ll improve, the date we’ll launch, and what the ${setupPrice} setup and ${monthlyPrice} per month cover. We’ll agree with you on whether to improve your existing website or build a new one.`,
+    description:
+      "Before you pay, you’ll see what we’ll improve, the date we’ll launch, the applicable fees and what they cover. We’ll agree with you on whether to improve your existing website or build a new one.",
   },
   {
     title: "Tell us what a good job looks like",
@@ -135,7 +133,7 @@ export const faq = [
   {
     question: "How does a homeowner book a visit?",
     answer:
-      "They can ask a question by voice or text. If you do that job in their area, they can choose an available time. The visit is confirmed once your calendar accepts it, and you get the details.",
+      "They can speak with your website’s browser-based voice assistant. If you do that job in their area, they can choose an available time. The visit is confirmed once your calendar accepts it, and you get the details.",
   },
   {
     question: "Which booking and CRM systems do you work with?",
@@ -159,7 +157,7 @@ export const faq = [
   },
   {
     question: "What am I paying for up front and each month?",
-    answer: `The ${setupPrice} one-time fee gets your site ready to attract local homeowners and turn more inquiries into visits. The ${monthlyPrice} monthly fee gives you someone to keep it current, help when issues arise, and review what’s bringing in work. Your written proposal explains what each fee covers and any extra charges.`,
+    answer: `The ${setupPrice} one-time fee gets your site ready to attract local homeowners and turn more inquiries into visits. The ${monthlyPrice} monthly fee gives you someone to keep it current, help when issues arise, and review what’s bringing in work. Your written proposal confirms the rates, what each fee covers and any extra charges.`,
   },
   {
     question: "What can you promise about launch and results?",
@@ -169,7 +167,7 @@ export const faq = [
   {
     question: "How much of my time will getting started take?",
     answer:
-      "Start with a 20-minute discovery call. At the 30-minute kickoff, tell us which jobs you want, where you work, and what customers should expect. We handle the work on the site and give you a chance to try the customer experience before launch.",
+      "Start with a 30-minute discovery call. At the 30-minute kickoff, tell us which jobs you want, where you work, and what customers should expect. We handle the work on the site and give you a chance to try the customer experience before launch.",
   },
   {
     question: "Can this help if I’m already busy?",
@@ -189,7 +187,7 @@ export const faq = [
   {
     question: "Do you answer my phone calls?",
     answer:
-      "No. The voice and text assistant is for visitors to your website. Homeowners who call still reach you directly. Phone answering can be scoped separately.",
+      "No. The browser-based voice assistant is for visitors to your website. Homeowners who call still reach you directly. Phone answering can be scoped separately.",
   },
   {
     question: "How can I make sure homeowners get the right expectations?",
@@ -218,6 +216,6 @@ export const faq = [
   },
   {
     question: "How do I judge whether it’s worth the cost?",
-    answer: `Divide the ${firstYearPrice} first-year price by what a typical job earns after direct costs, then round up. That’s how many additional jobs would cover the cost. Your monthly results can help you judge whether you’re getting more of the work you want.`,
+    answer: `Divide the current ${monthlyPrice} monthly management fee by what a typical job earns after direct costs, then round up. That’s how many additional jobs would cover the current monthly fee. Factor in the separate one-time setup fee and any agreed additional charges when evaluating the service.`,
   },
 ]

@@ -64,14 +64,33 @@ For the live admin:
 npm run create-admin -- --live
 ```
 
-It also asks for your Supabase project URL and service role key, both found in
-the project's settings. Set up the project first (see
-[supabase/README.md](supabase/README.md)). The service role key gives full
-access to the database: type it only when asked, and never save it in the code
-or in a `.env` file of the admin.
+The command automatically targets Onimisea's production Supabase project and
+retrieves the required privileged API key using your authenticated Supabase CLI
+session. It only asks for your email and password. If you are not already
+signed in to the CLI, run `npx supabase login` once. No keys are printed or
+saved by the command.
 
 `npm run test:local` resets the local database, which removes accounts you
 created there. The admin has no change-password screen yet.
+
+## Resetting an admin password
+
+To reset an existing local owner's password, run `npm run reset-admin`.
+For the production admin, run:
+
+```bash
+npm run reset-admin -- --live
+```
+
+Enter the existing owner email and new password twice. Both password entries
+are hidden. Production credentials are resolved automatically using the same
+Supabase CLI session as `create-admin`. Confirm by typing `RESET`. The command
+verifies that the account is an existing owner and updates only its password;
+it does not create, delete or promote an account. After a successful reset,
+sign in at https://admin.onimisea.com.
+
+Run `npm run test:admin` to test the admin command's credential resolution
+without connecting to production.
 
 ## Putting your local posts on the live blog
 

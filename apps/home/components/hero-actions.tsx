@@ -52,8 +52,8 @@ export function AskSeraButton({
         <SheetHeader className="pr-16">
           <SheetTitle>Sera is coming soon</SheetTitle>
           <SheetDescription>
-            When Sera is ready, you can try the live assistant by voice or text
-            from any page on Onimisea.
+            When Sera is ready, you can speak with the browser-based voice
+            assistant from any page on Onimisea.
           </SheetDescription>
           <SiteLinkButton
             href="/services/managed-ai-website#ask-sera"

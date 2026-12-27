@@ -11,6 +11,8 @@
     "test:local": "node scripts/test-local.ts",
     "setup:local": "node scripts/setup-local.mts",
     "create-admin": "node scripts/create-admin.mts",
+    "reset-admin": "node scripts/reset-admin.mts",
+    "test:admin": "node --test scripts/admin-project.test.mts",
     "copy-posts": "node scripts/copy-posts.mts"
   },
   "devDependencies": {

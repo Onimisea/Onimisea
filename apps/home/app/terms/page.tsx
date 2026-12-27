@@ -38,14 +38,14 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
       <>
         <p>
           Onimisea provides information about our managed services, products and
-          engineering work. Sera is the AI assistant that helps you explore this
-          information, understand how our services work and determine whether
-          they can meet your needs.
+          engineering work. Sera is the browser-based AI voice assistant that
+          helps you explore this information, understand how our services work
+          and determine whether they can meet your needs.
         </p>
         <p>
-          You can speak or type to Sera, ask questions, explore the AI-optimised
-          Website experience and request a meeting or follow-up. The
-          conversation and demonstration are free to use and create no
+          You can speak with Sera in your browser, ask questions, explore the
+          AI-optimised Website experience and request a meeting or follow-up.
+          The conversation and demonstration are free to use and create no
           obligation to purchase a service.
         </p>
         <p>
@@ -161,9 +161,10 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           sharing them with us, you allow us and our relevant service providers
           to process them for the purposes described in our Privacy Policy,
           including understanding your needs, answering questions, arranging
-          appointments and providing agreed services. Sera uses Zero Data
-          Retention for voice and text. We retain only the information needed to
-          assist you and a short conversation summary.
+          appointments and providing agreed services. Sera will use Zero Data
+          Retention for browser voice conversations when it launches. We retain
+          only the information needed to assist you and a short conversation
+          summary.
         </p>
         <p>
           Please do not submit confidential information belonging to someone
@@ -269,8 +270,8 @@ export default function TermsPage() {
       title="Terms of"
       titleAccent="Use"
       readLabel="Read the terms"
-      lastUpdated="23 December 2026"
-      updatedDateTime="2026-12-23"
+      lastUpdated="27 December 2026"
+      updatedDateTime="2026-12-27"
       sections={sections}
     />
   )

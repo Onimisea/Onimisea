@@ -110,8 +110,9 @@ export default function Page() {
               <div className="mt-5 space-y-4 site-body-copy text-muted-foreground">
                 <p>
                   A homeowner needs a repair this week. While you’re with
-                  another customer, they can see if you do the work, cover their
-                  area, and have a time that suits them.
+                  another customer, they can speak with your website’s voice
+                  assistant to see if you do the work, cover their area, and
+                  have a time that suits them.
                 </p>
                 <p>
                   Help more local homeowners find you and schedule visits, so
