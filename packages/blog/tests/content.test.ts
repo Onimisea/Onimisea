@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { headings, mediaIds, validateDocument } from "../src/content.ts"
+import { headings, mediaIds, publishProblems, validateDocument } from "../src/content.ts"
 
 const media = "00000000-0000-4000-8000-000000000001"
 const text = (value: string, marks?: unknown[]) => ({
@@ -285,4 +285,23 @@ test("lists headings for a table of contents with unique anchors", () => {
     { level: 3, text: "Getting started", anchor: "getting-started-2" },
     { level: 2, text: "???", anchor: "section" },
   ])
+})
+
+test("a post needs a summary, image descriptions and video transcripts to be published", () => {
+  const image = (alt: string) => ({ type: "image", attrs: { id: "i", mediaId: "m", alt } })
+  const video = (transcript?: string) => ({ type: "video", attrs: { id: "v", mediaId: "m", transcript } })
+  const doc = (...content: ReturnType<typeof image | typeof video>[]) => ({ type: "doc" as const, content })
+  const none = { kind: null, alt: null, transcript: null }
+
+  assert.deepEqual(publishProblems({ excerpt: "About", body: doc(image("A chart"), video("Words")), featured: none }), [])
+  assert.deepEqual(publishProblems({ excerpt: "  ", body: doc(image(" "), video()), featured: none }), [
+    "a summary",
+    "a description for every image",
+    "a transcript for every video",
+  ])
+  assert.deepEqual(publishProblems({ excerpt: "About", body: doc(), featured: { kind: "image", alt: "", transcript: null } }), ["a description for every image"])
+  assert.deepEqual(publishProblems({ excerpt: "About", body: doc(), featured: { kind: "video", alt: null, transcript: " " } }), ["a transcript for every video"])
+  // Found however deeply the block sits.
+  const nested = { type: "doc" as const, content: [{ type: "gallery", attrs: { id: "g" }, content: [image("")] }] }
+  assert.deepEqual(publishProblems({ excerpt: "About", body: nested, featured: none }), ["a description for every image"])
 })

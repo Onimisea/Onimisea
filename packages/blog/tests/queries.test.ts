@@ -29,13 +29,6 @@ describe("public queries", { skip }, () => {
   before(async () => {
     const { client } = await newOwner()
     reader = createPublicClient(local.url, local.anonKey)
-    const author = expect(
-      await client
-        .from("authors")
-        .insert({ name: "Ada", slug: `ada-${run}` })
-        .select()
-        .single()
-    )
     const category = expect(
       await client
         .from("categories")
@@ -55,7 +48,6 @@ describe("public queries", { skip }, () => {
       const id = expect(
         await client.rpc("create_article", {
           p_title: title,
-          p_author: author.id,
         })
       )
       expect(
@@ -134,7 +126,8 @@ describe("public queries", { skip }, () => {
     assert.equal(result.status, "found")
     if (result.status !== "found") return
     assert.equal(result.article.title, "Second")
-    assert.equal(result.author.name, "Ada")
+    assert.equal(result.publisher.name, "Onimisea")
+    assert.equal(result.publisher.avatarMediaId, null)
     assert.equal(result.category?.slug, `field-${run}`)
     assert.deepEqual(
       result.tags.map((tag) => tag.slug),

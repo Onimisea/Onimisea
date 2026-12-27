@@ -18,7 +18,6 @@ export interface Article {
   subtitle: string | null
   excerpt: string
   body: ContentDocument
-  authorId: string
   categoryId: string | null
   featured: {
     mediaId: string | null
@@ -45,17 +44,17 @@ export type PublicMedia = Pick<
   | "height"
   | "duration_seconds"
 >
-export type Author = Pick<
-  Tables["authors"]["Row"],
-  "id" | "name" | "slug" | "bio" | "links" | "avatar_media_id"
->
+export interface Publisher {
+  name: string
+  avatarMediaId: string | null
+}
 export type Term = Pick<Tables["categories"]["Row"], "id" | "name" | "slug">
 
 export type ArticleResult =
   | {
       status: "found"
       article: Article
-      author: Author
+      publisher: Publisher
       category: Term | null
       tags: Term[]
       /** By asset id. */
@@ -83,7 +82,6 @@ function toArticle(row: ViewRow): Article {
     subtitle: row.subtitle,
     excerpt: row.excerpt!,
     body: row.body as unknown as ContentDocument,
-    authorId: row.author_id!,
     categoryId: row.category_id,
     featured: {
       mediaId: row.featured_media_id,
@@ -132,7 +130,6 @@ export async function listArticles(
       slug: row.slug,
       title: row.title,
       excerpt: row.excerpt,
-      authorId: row.author_id,
       categoryId: row.category_id,
       featuredMediaId: row.featured_media_id,
       featuredPosterId: row.featured_poster_id,
@@ -173,12 +170,8 @@ export async function getArticle(
   }
 
   const article = toArticle(row)
-  const [author, category, tagRows] = await Promise.all([
-    client
-      .from("authors")
-      .select("id, name, slug, bio, links, avatar_media_id")
-      .eq("id", article.authorId)
-      .single(),
+  const [byline, category, tagRows] = await Promise.all([
+    client.rpc("publisher").single(),
     article.categoryId
       ? client
           .from("categories")
@@ -191,20 +184,21 @@ export async function getArticle(
       .select("tags (id, name, slug)")
       .eq("revision_id", article.revisionId),
   ])
-  const writer = expect(author)
+  const { name, avatar_media_id } = expect(byline)
+  const publisher = { name, avatarMediaId: avatar_media_id }
   const media = await getMedia(client, [
     ...mediaIds(article.body),
     article.featured.mediaId,
     article.featured.posterId,
     article.featured.captionsId,
     article.socialMediaId,
-    writer.avatar_media_id,
+    publisher.avatarMediaId,
   ])
   if (category.error) expect(category)
   return {
     status: "found",
     article,
-    author: writer,
+    publisher,
     category: category.data,
     tags: expect(tagRows).flatMap((item) => item.tags ?? []),
     media,

@@ -22,16 +22,6 @@ create table media_assets (
   constraint public_media_is_ready check (public_at is null or status = 'ready')
 );
 
-create table authors (
-  id uuid primary key default gen_random_uuid(),
-  name text not null check (length(trim(name)) between 1 and 100),
-  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 80),
-  bio text not null default '' check (length(bio) <= 1000),
-  avatar_media_id uuid references media_assets (id),
-  links jsonb not null default '[]' check (jsonb_typeof(links) = 'array'),
-  active boolean not null default true
-);
-
 create table categories (
   id uuid primary key default gen_random_uuid(),
   name text not null check (length(trim(name)) between 1 and 60),
@@ -70,7 +60,6 @@ create table article_revisions (
   id uuid primary key default gen_random_uuid(),
   article_id uuid not null references articles (id),
   number int not null,
-  author_id uuid not null references authors (id),
   title text not null check (length(title) <= 200),
   slug text check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 80),
   subtitle text check (length(subtitle) <= 250),
@@ -136,7 +125,11 @@ create table article_slug_redirects (
 create table blog_settings (
   id boolean primary key default true check (id),
   featured_article_id uuid references articles (id),
-  default_social_media_id uuid references media_assets (id)
+  default_social_media_id uuid references media_assets (id),
+  -- There is one writer, so the byline is a setting.
+  publisher_name text not null default 'Onimisea'
+    check (length(trim(publisher_name)) between 1 and 100),
+  publisher_avatar_media_id uuid references media_assets (id)
 );
 insert into blog_settings default values;
 

@@ -22,7 +22,7 @@ import { POST as cleanup } from "../app/api/media/cleanup/route.ts"
 
 const url = process.env.API_URL
 const run = crypto.randomUUID().slice(0, 8)
-const password = "local-test-password"
+const password = "Local-test-password-1"
 
 Object.assign(process.env, {
   SUPABASE_URL: url,
@@ -46,7 +46,6 @@ describe(
     let owner: BlogClient
     let token = ""
     let strangerToken = ""
-    let author = ""
     const storage = url
       ? createStorage({
           endpoint: process.env.R2_ENDPOINT!,
@@ -86,13 +85,6 @@ describe(
         email_confirm: true,
       })
       strangerToken = await signIn(`stranger-${run}@example.test`)
-      author = expect(
-        await owner
-          .from("authors")
-          .insert({ name: "Ada", slug: `admin-ada-${run}` })
-          .select()
-          .single()
-      ).id
       await storage.createBucket("test-private")
       await storage.createBucket("test-public")
     })
@@ -149,7 +141,7 @@ describe(
 
     async function draft(slug: string, mediaId?: string) {
       const id = expect(
-        await owner.rpc("create_article", { p_title: slug, p_author: author })
+        await owner.rpc("create_article", { p_title: slug, })
       ) as string
       const content = mediaId
         ? [{ type: "image", attrs: { id: "b1", mediaId, alt: "x" } }]
@@ -164,7 +156,7 @@ describe(
         await owner.rpc("save_revision", {
           p_article: id,
           p_expected_version: 1,
-          p_changes: { slug: `${slug}-${run}`, body: { type: "doc", content } },
+          p_changes: { slug: `${slug}-${run}`, excerpt: "About", body: { type: "doc", content } },
         })
       ) as number
       return { id, version }
@@ -420,6 +412,19 @@ describe(
           .status,
         422
       )
+    })
+
+    test("asks for what search engines and screen readers need", async () => {
+      const image = await readyMedia()
+      const article = await draft("bare")
+      const version = await save(article.id, article.version, {
+        excerpt: "",
+        body: { type: "doc", content: [{ type: "image", attrs: { id: "i", mediaId: image, alt: "" } }] },
+      })
+      const response = await publish(request({ expectedVersion: version }), at(article.id))
+      assert.equal(response.status, 422)
+      assert.match(((await response.json()) as { error: string }).error, /a summary, a description for every image/)
+      assert.equal(await inPublic(image), false)
     })
 
     test("withdraws the copies again when the database refuses to publish", async () => {

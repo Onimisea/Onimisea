@@ -20,8 +20,10 @@ export default defineConfig({
       R2_ENDPOINT: bindings.secret(),
       R2_ACCESS_KEY_ID: bindings.secret(),
       R2_SECRET_ACCESS_KEY: bindings.secret(),
-      R2_PRIVATE_BUCKET: bindings.text("onimisea-media-private"),
-      R2_PUBLIC_BUCKET: bindings.text("onimisea-media-public"),
+      // Both locations stay private. Published copies have a separate prefix
+      // and are served only through the public-media endpoint.
+      R2_PRIVATE_BUCKET: bindings.text("onimisea-media"),
+      R2_PUBLIC_BUCKET: bindings.text("onimisea-media"),
     },
   }),
 })

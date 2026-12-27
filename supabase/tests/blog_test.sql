@@ -7,8 +7,6 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'owner@example.test'),
   ('00000000-0000-0000-0000-000000000002', 'stranger@example.test');
 insert into staff (user_id) values ('00000000-0000-0000-0000-000000000001');
-insert into authors (id, name, slug) values
-  ('00000000-0000-0000-0000-0000000000a1', 'Test Author', 'test-author');
 insert into categories (id, name, slug) values
   ('00000000-0000-0000-0000-0000000000c1', 'Engineering', 'engineering'),
   ('00000000-0000-0000-0000-0000000000c2', 'Unused', 'unused');
@@ -43,17 +41,26 @@ create function pg_temp.id(n text) returns uuid language sql as $$
 create function pg_temp.v(n text) returns int language sql security definer as $$
   select lock_version from public.articles where id = (select id from ids where name = n) $$;
 
+-- The single publisher ------------------------------------------------------
+select hasnt_table('public', 'authors');
+select pg_temp.as_anon();
+select results_eq($$ select name, avatar_media_id from publisher() $$,
+  $$ values ('Onimisea'::text, null::uuid) $$);
+select throws_ok($$ update blog_settings set publisher_name = 'x' $$, '42501');
+select pg_temp.as_owner();
+select throws_ok($$ update blog_settings set publisher_name = ' ' $$, '23514');
+
 -- Who may write ------------------------------------------------------------
 select pg_temp.as_anon();
-select throws_ok($$ select create_article('x', '00000000-0000-0000-0000-0000000000a1') $$, '42501');
+select throws_ok($$ select create_article('x') $$, '42501');
 select throws_ok($$ insert into categories (name, slug) values ('x', 'x') $$, '42501');
 select pg_temp.as_stranger();
-select throws_ok($$ select create_article('x', '00000000-0000-0000-0000-0000000000a1') $$, '42501');
+select throws_ok($$ select create_article('x') $$, '42501');
 select throws_ok($$ insert into categories (name, slug) values ('x', 'x') $$, '42501');
 select throws_ok($$ insert into staff (user_id) values ('00000000-0000-0000-0000-000000000002') $$, '42501');
 
 select pg_temp.as_owner();
-insert into ids values ('a', create_article('First post', '00000000-0000-0000-0000-0000000000a1'));
+insert into ids values ('a', create_article('First post'));
 select throws_ok($$ insert into articles (id) values (gen_random_uuid()) $$, '42501');
 select throws_ok($$ update article_revisions set title = 'x' $$, '42501');
 select lives_ok($$ select save_revision(pg_temp.id('a'), 1, jsonb_build_object(
@@ -126,7 +133,7 @@ select results_eq('select slug, title from public_articles',
 select results_eq($$ select slug from resolve_slug('first-post') $$, $$ values ('new-slug') $$);
 
 select pg_temp.as_owner();
-insert into ids values ('b', create_article('Other', '00000000-0000-0000-0000-0000000000a1'));
+insert into ids values ('b', create_article('Other'));
 select save_revision(pg_temp.id('b'), 1, jsonb_build_object('slug', 'first-post', 'body', pg_temp.body('x')));
 select throws_ok($$ select publish_article(pg_temp.id('b'), pg_temp.v('b')) $$, 'PT409',
   null, 'cannot take another article''s old address');

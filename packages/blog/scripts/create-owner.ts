@@ -4,8 +4,6 @@ import { createOwner } from "../src/owner.ts"
 import { setting } from "./settings.ts"
 
 const password = setting("OWNER_PASSWORD")
-if (password.length < 12)
-  throw new Error("Use a password of at least 12 characters")
 
 await createOwner({
   url: setting("SUPABASE_URL"),

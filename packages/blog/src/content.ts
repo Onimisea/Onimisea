@@ -352,3 +352,20 @@ export function headings(document: ContentDocument): Heading[] {
       }
     })
 }
+
+/** What a post still lacks before search engines and screen readers can use it. */
+export function publishProblems(post: {
+  excerpt: string
+  body: ContentDocument
+  featured: { kind: string | null; alt: string | null; transcript: string | null }
+}): string[] {
+  const nodes = [...walk(post.body.content)]
+  const missing = (type: "image" | "video", key: "alt" | "transcript") =>
+    (post.featured.kind === type && !post.featured[key]?.trim()) ||
+    nodes.some((node) => node.type === type && !String(node.attrs?.[key] ?? "").trim())
+  return [
+    !post.excerpt.trim() && "a summary",
+    missing("image", "alt") && "a description for every image",
+    missing("video", "transcript") && "a transcript for every video",
+  ].filter((problem): problem is string => Boolean(problem))
+}

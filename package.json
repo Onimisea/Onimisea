@@ -8,7 +8,10 @@
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck",
-    "test:local": "node scripts/test-local.ts"
+    "test:local": "node scripts/test-local.ts",
+    "setup:local": "node scripts/setup-local.mts",
+    "create-admin": "node scripts/create-admin.mts",
+    "copy-posts": "node scripts/copy-posts.mts"
   },
   "devDependencies": {
     "@workspace/eslint-config": "*",

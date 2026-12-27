@@ -137,13 +137,13 @@ create function copy_revision(p_source uuid, p_article uuid) returns uuid
 language plpgsql set search_path = public, pg_temp as $$
 declare v_id uuid;
 begin
-  insert into article_revisions (article_id, number, author_id, title, slug, subtitle,
+  insert into article_revisions (article_id, number, title, slug, subtitle,
     excerpt, body, schema_version, category_id, featured_media_id, featured_poster_id, featured_captions_id,
     featured_alt, featured_transcript, social_media_id,
     seo_title, seo_description, related_article_ids)
   select p_article,
     coalesce((select max(number) from article_revisions where article_id = p_article), 0) + 1,
-    author_id, title, case when article_id = p_article then slug end, subtitle,
+    title, case when article_id = p_article then slug end, subtitle,
     excerpt, body, schema_version, category_id, featured_media_id, featured_poster_id, featured_captions_id,
     featured_alt, featured_transcript, social_media_id,
     seo_title, seo_description, related_article_ids
@@ -155,14 +155,14 @@ begin
   return v_id;
 end $$;
 
-create function create_article(p_title text, p_author uuid) returns uuid
+create function create_article(p_title text) returns uuid
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_article uuid; v_revision uuid;
 begin
   perform require_staff();
   insert into articles default values returning id into v_article;
-  insert into article_revisions (article_id, number, author_id, title)
-  values (v_article, 1, p_author, p_title) returning id into v_revision;
+  insert into article_revisions (article_id, number, title)
+  values (v_article, 1, p_title) returning id into v_revision;
   update articles set working_revision_id = v_revision where id = v_article;
   perform audit('created', 'article', v_article);
   return v_article;
@@ -189,7 +189,6 @@ begin
     subtitle = case when c ? 'subtitle' then c ->> 'subtitle' else subtitle end,
     excerpt = case when c ? 'excerpt' then coalesce(c ->> 'excerpt', '') else excerpt end,
     body = case when c ? 'body' then c -> 'body' else body end,
-    author_id = case when c ? 'author_id' then (c ->> 'author_id')::uuid else author_id end,
     category_id = case when c ? 'category_id' then (c ->> 'category_id')::uuid else category_id end,
     featured_media_id = case when c ? 'featured_media_id' then (c ->> 'featured_media_id')::uuid else featured_media_id end,
     featured_poster_id = case when c ? 'featured_poster_id' then (c ->> 'featured_poster_id')::uuid else featured_poster_id end,
@@ -256,9 +255,6 @@ begin
   if length(trim(r.title)) = 0 or r.slug is null
     or jsonb_array_length(coalesce(r.body -> 'content', '[]')) = 0 then
     raise exception 'A title, address and content are required' using errcode = 'PT422';
-  end if;
-  if not exists (select 1 from authors where id = r.author_id and active) then
-    raise exception 'Choose an active author' using errcode = 'PT422';
   end if;
   if exists (select 1 from revision_media rm join media_assets m on m.id = rm.media_id
              where rm.revision_id = r.id and m.public_at is null) then
@@ -346,7 +342,7 @@ begin
   perform audit('tag merged', 'tag', p_into);
 end $$;
 
--- Public copies that no published or scheduled article, author or setting needs.
+-- Public copies that no published or scheduled article or setting needs.
 create function orphaned_public_media() returns table (id uuid, object_key text)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
@@ -357,8 +353,8 @@ begin
     and not exists (select 1 from revision_media rm
       join articles a on a.published_revision_id = rm.revision_id
       where rm.media_id = m.id and a.status = 'published')
-    and not exists (select 1 from authors au where au.avatar_media_id = m.id)
-    and not exists (select 1 from blog_settings s where s.default_social_media_id = m.id);
+    and not exists (select 1 from blog_settings s
+      where m.id in (s.default_social_media_id, s.publisher_avatar_media_id));
 end $$;
 
 ----------------------------------------------------------------- Public reads
@@ -366,7 +362,7 @@ end $$;
 -- Live articles only, even for a signed-in editor.
 create view public_articles with (security_invoker = true) as
   select a.id, a.slug, r.title, r.subtitle, r.excerpt, r.body, r.schema_version,
-    r.author_id, r.category_id, r.featured_media_id, r.featured_poster_id,
+    r.category_id, r.featured_media_id, r.featured_poster_id,
     r.featured_captions_id, r.featured_alt, r.featured_transcript, r.social_media_id,
     r.seo_title, r.seo_description, r.reading_minutes, r.related_article_ids,
     r.id as revision_id, a.publish_at as published_at,
@@ -378,7 +374,7 @@ create view public_articles with (security_invoker = true) as
 create function search_articles(
   p_query text default null, p_category text default null, p_tag text default null,
   p_limit int default 10, p_offset int default 0)
-returns table (id uuid, slug text, title text, excerpt text, author_id uuid,
+returns table (id uuid, slug text, title text, excerpt text,
   category_id uuid, featured_media_id uuid, featured_poster_id uuid, featured_alt text,
   reading_minutes int,
   published_at timestamptz, updated_at timestamptz, total_count bigint)
@@ -387,7 +383,7 @@ language sql stable set search_path = public, pg_temp as $$
     select case when nullif(trim(left(p_query, 100)), '') is not null
       then websearch_to_tsquery('english', left(p_query, 100)) end as q
   )
-  select p.id, p.slug, p.title, p.excerpt, p.author_id, p.category_id,
+  select p.id, p.slug, p.title, p.excerpt, p.category_id,
     p.featured_media_id, p.featured_poster_id, p.featured_alt, p.reading_minutes, p.published_at, p.updated_at,
     count(*) over ()
   from public_articles p
@@ -441,7 +437,14 @@ $$;
 
 create function is_site_media(p_media uuid) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (select 1 from blog_settings where default_social_media_id = p_media)
+  select exists (select 1 from blog_settings
+    where p_media in (default_social_media_id, publisher_avatar_media_id))
+$$;
+
+-- The byline visitors see.
+create function publisher() returns table (name text, avatar_media_id uuid)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select publisher_name, publisher_avatar_media_id from blog_settings
 $$;
 
 create function ping() returns timestamptz
@@ -450,7 +453,6 @@ language sql stable as $$ select now() $$;
 ------------------------------------------------------------------ Permissions
 
 alter table media_assets enable row level security;
-alter table authors enable row level security;
 alter table categories enable row level security;
 alter table tags enable row level security;
 alter table articles enable row level security;
@@ -469,22 +471,22 @@ alter default privileges in schema public revoke all on tables from anon, authen
 alter default privileges in schema public revoke execute on functions from anon, authenticated;
 
 grant select (id, slug, status, publish_at, published_revision_id) on articles to anon;
-grant select (id, article_id, author_id, title, subtitle, excerpt, body, schema_version,
+grant select (id, article_id, title, subtitle, excerpt, body, schema_version,
   category_id, featured_media_id, featured_poster_id, featured_captions_id, featured_alt,
   featured_transcript, social_media_id, seo_title, seo_description,
   related_article_ids, reading_minutes, published_at, search) on article_revisions to anon;
 grant select (id, object_key, kind, mime_type, width, height, duration_seconds) on media_assets to anon;
-grant select on authors, categories, tags, revision_tags, revision_media,
+grant select on categories, tags, revision_tags, revision_media,
   article_slug_redirects, public_articles to anon;
 
-grant select on articles, article_revisions, media_assets, authors, categories, tags,
+grant select on articles, article_revisions, media_assets, categories, tags,
   revision_tags, revision_media, article_slug_redirects, blog_settings, audit_events,
   public_articles to authenticated;
-grant insert, update, delete on authors, categories, tags, media_assets to authenticated;
+grant insert, update, delete on categories, tags, media_assets to authenticated;
 grant update on blog_settings to authenticated;
 
 grant execute on function search_articles, resolve_slug, related_articles,
-  featured_article_id, is_site_media, ping, is_staff to anon, authenticated;
+  featured_article_id, is_site_media, publisher, ping, is_staff to anon, authenticated;
 grant execute on function create_article, save_revision, restore_revision,
   duplicate_article, publish_article, unpublish_article, archive_article,
   unarchive_article, merge_category, merge_tag, orphaned_public_media to authenticated;
@@ -499,8 +501,6 @@ create policy live on revision_tags for select to anon, authenticated
   using (exists (select 1 from article_revisions r where r.id = revision_id));
 create policy live on revision_media for select to anon, authenticated
   using (exists (select 1 from article_revisions r where r.id = revision_id));
-create policy live on authors for select to anon, authenticated
-  using (exists (select 1 from article_revisions r where r.author_id = authors.id));
 create policy live on categories for select to anon, authenticated
   using (exists (select 1 from article_revisions r where r.category_id = categories.id));
 create policy live on tags for select to anon, authenticated
@@ -508,7 +508,6 @@ create policy live on tags for select to anon, authenticated
 create policy live on media_assets for select to anon, authenticated
   using (
     exists (select 1 from revision_media rm where rm.media_id = media_assets.id)
-    or exists (select 1 from authors au where au.avatar_media_id = media_assets.id)
     or is_site_media(id));
 create policy live on article_slug_redirects for select to anon, authenticated
   using (exists (select 1 from articles a where a.id = article_id
@@ -522,7 +521,6 @@ create policy editor on revision_media for select to authenticated using (is_sta
 create policy editor on article_slug_redirects for select to authenticated using (is_staff());
 create policy editor on audit_events for select to authenticated using (is_staff());
 create policy editor on blog_settings for all to authenticated using (is_staff()) with check (is_staff());
-create policy editor on authors for all to authenticated using (is_staff()) with check (is_staff());
 create policy editor on categories for all to authenticated using (is_staff()) with check (is_staff());
 create policy editor on tags for all to authenticated using (is_staff()) with check (is_staff());
 create policy editor on media_assets for all to authenticated using (is_staff()) with check (is_staff());
@@ -536,6 +534,5 @@ begin
   return old;
 end $$;
 revoke execute on function audit_delete() from public;
-create trigger audit_delete after delete on authors for each row execute function audit_delete();
 create trigger audit_delete after delete on categories for each row execute function audit_delete();
 create trigger audit_delete after delete on tags for each row execute function audit_delete();

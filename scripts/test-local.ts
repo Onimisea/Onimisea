@@ -18,7 +18,7 @@ const local = Object.fromEntries(
 
 run(["supabase", "db", "reset"])
 run(["supabase", "test", "db"])
-const workspaces = ["@workspace/blog", "admin", "keep-alive"]
+const workspaces = ["@workspace/blog", "@workspace/ui", "admin", "keep-alive"]
 execFileSync("npm", ["test", ...workspaces.flatMap((name) => ["-w", name])], {
   stdio: "inherit",
   env: { ...process.env, ...local },

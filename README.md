@@ -26,19 +26,89 @@ The favicon, device icons, and web manifest live in `packages/ui/assets/icons`.
 For each app, link its `public/icons` directory to that folder and use
 `siteIconMetadata` from `@workspace/ui/lib/site-icons` in the root layout.
 
+## Blog admin
+
+The admin (`apps/admin`) manages the blog. To run it on your computer, start
+Docker, then from this folder:
+
+```bash
+npm run setup:local   # local database, storage, settings and a test account
+npm run dev           # website on http://localhost:3000, admin on http://localhost:3001
+```
+
+The test account is `owner@example.test` with password `Local-only-password-1`.
+It exists only on your computer.
+
+Run `setup:local` again after `npx supabase stop`, restarting your computer or
+Docker, or `npm run test:local`.
+
+## Creating an admin account
+
+Nobody can sign up through the admin. Accounts are created with a command that
+asks for an email and password.
+
+A password needs at least 8 characters with an uppercase letter, a lowercase
+letter, a number and a symbol.
+
+On your computer, after `npm run setup:local`:
+
+```bash
+npm run create-admin
+```
+
+Then sign in at http://localhost:3001.
+
+For the live admin:
+
+```bash
+npm run create-admin -- --live
+```
+
+It also asks for your Supabase project URL and service role key, both found in
+the project's settings. Set up the project first (see
+[supabase/README.md](supabase/README.md)). The service role key gives full
+access to the database: type it only when asked, and never save it in the code
+or in a `.env` file of the admin.
+
+`npm run test:local` resets the local database, which removes accounts you
+created there. The admin has no change-password screen yet.
+
+## Putting your local posts on the live blog
+
+Once the live blog is set up (see [supabase/README.md](supabase/README.md)),
+with local Supabase running:
+
+```bash
+npm run copy-posts
+```
+
+It asks for the live admin address, the Supabase project URL and public key, and
+your admin email and password. It copies every published post with its pictures
+and videos. Running it again skips posts that are already live. Publication
+dates become the day of copying. The sitemap, article data and share pictures
+then come from the posts themselves, with nothing more to do.
+
 ## Production deployment
 
-The Home app deploys to `onimisea.com` and `www.onimisea.com` through Cloudflare
-Workers Builds. Connect the existing `onimisea-marketing` Worker to `Onimisea/Onimisea` and set
-the production branch to `main`. Disable preview builds.
+Home and Admin deploy through Cloudflare Workers Builds from the same GitHub
+repository, `Onimisea/Onimisea`, on the production branch `main`. Disable
+preview builds on both Workers.
 
 | Workers Builds setting | Value |
 | --- | --- |
 | Root directory | `/` |
 | Build variable | `NODE_VERSION=24.22.1` |
 | Build command | `npm run lint && npm run typecheck` |
-| Deploy command | `npm run deploy:production --workspace home` |
+| Home Worker | `onimisea-marketing` (`onimisea.com`, `www.onimisea.com`) |
+| Home deploy command | `npm run deploy:production --workspace home` |
+| Admin Worker | `onimisea-admin` (`admin.onimisea.com`) |
+| Admin deploy command | `npm run deploy:production --workspace admin` |
+| Admin encrypted build variable | `ADMIN_SECRETS_JSON` (contents of the private production secrets JSON file) |
 
-The deploy command compiles Home with Vinext and uploads the prebuilt Worker.
-After pushing to `main`, check the Workers Builds result on the GitHub commit and
-confirm that both production hostnames serve the Home app.
+The deploy commands compile each app with Vinext and upload its prebuilt Worker.
+The admin deployment passes only the required runtime secrets to Cloudflare,
+through an ephemeral private file that is removed after deployment. Do not commit
+the production secrets file or put a Supabase secret/service-role key in it.
+Create the Admin Worker from GitHub only once `main` contains `apps/admin`.
+After pushing to `main`, check both Workers Builds results on the GitHub commit
+and confirm the production hostnames serve their corresponding apps.

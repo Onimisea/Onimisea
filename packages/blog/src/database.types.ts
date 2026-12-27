@@ -37,7 +37,6 @@ export type Database = {
       article_revisions: {
         Row: {
           article_id: string
-          author_id: string
           body: NonNullable<Json>
           category_id: string | null
           created_at: string
@@ -67,7 +66,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           article_id: string
-          author_id: string
           body?: NonNullable<Json>
           category_id?: string | null
           created_at?: string
@@ -96,7 +94,6 @@ export type Database = {
         }
         Update: {
           article_id?: string
-          author_id?: string
           body?: NonNullable<Json>
           category_id?: string | null
           created_at?: string
@@ -136,13 +133,6 @@ export type Database = {
             columns: ["article_id"]
             isOneToOne: false
             referencedRelation: "public_articles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "article_revisions_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "authors"
             referencedColumns: ["id"]
           },
           {
@@ -313,61 +303,28 @@ export type Database = {
         }
         Relationships: []
       }
-      authors: {
-        Row: {
-          active: boolean
-          avatar_media_id: string | null
-          bio: string
-          id: string
-          links: NonNullable<Json>
-          name: string
-          slug: string
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean
-          avatar_media_id?: string | null
-          bio?: string
-          id?: string
-          links?: NonNullable<Json>
-          name: string
-          slug: string
-        }
-        Update: {
-          active?: boolean
-          avatar_media_id?: string | null
-          bio?: string
-          id?: string
-          links?: NonNullable<Json>
-          name?: string
-          slug?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "authors_avatar_media_id_fkey"
-            columns: ["avatar_media_id"]
-            isOneToOne: false
-            referencedRelation: "media_assets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       blog_settings: {
         Row: {
           default_social_media_id: string | null
           featured_article_id: string | null
           id: boolean
+          publisher_avatar_media_id: string | null
+          publisher_name: string
         }
         ComputedFields: never
         Insert: {
           default_social_media_id?: string | null
           featured_article_id?: string | null
           id?: boolean
+          publisher_avatar_media_id?: string | null
+          publisher_name?: string
         }
         Update: {
           default_social_media_id?: string | null
           featured_article_id?: string | null
           id?: boolean
+          publisher_avatar_media_id?: string | null
+          publisher_name?: string
         }
         Relationships: [
           {
@@ -389,6 +346,13 @@ export type Database = {
             columns: ["featured_article_id"]
             isOneToOne: false
             referencedRelation: "public_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blog_settings_publisher_avatar_media_id_fkey"
+            columns: ["publisher_avatar_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
             referencedColumns: ["id"]
           },
         ]
@@ -585,7 +549,6 @@ export type Database = {
     Views: {
       public_articles: {
         Row: {
-          author_id: string | null
           body: Json | null
           category_id: string | null
           excerpt: string | null
@@ -610,13 +573,6 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
-          {
-            foreignKeyName: "article_revisions_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "authors"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "article_revisions_category_id_fkey"
             columns: ["category_id"]
@@ -675,10 +631,7 @@ export type Database = {
         Args: { p_article: string; p_source: string }
         Returns: string
       }
-      create_article: {
-        Args: { p_author: string; p_title: string }
-        Returns: string
-      }
+      create_article: { Args: { p_title: string }; Returns: string }
       duplicate_article: { Args: { p_article: string }; Returns: string }
       featured_article_id: { Args: Record<PropertyKey, never>; Returns: string }
       is_site_media: { Args: { p_media: string }; Returns: boolean }
@@ -727,10 +680,16 @@ export type Database = {
         }
         Returns: number
       }
+      publisher: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_media_id: string
+          name: string
+        }[]
+      }
       related_articles: {
         Args: { p_article: string; p_limit?: number }
         Returns: {
-          author_id: string | null
           body: Json | null
           category_id: string | null
           excerpt: string | null
@@ -788,7 +747,6 @@ export type Database = {
           p_tag?: string
         }
         Returns: {
-          author_id: string
           category_id: string
           excerpt: string
           featured_alt: string

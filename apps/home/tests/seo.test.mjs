@@ -74,11 +74,12 @@ test("robots.txt allows search crawlers and names the sitemap", async () => {
     assert.ok(body.includes(crawler), crawler)
 })
 
-test("sitemap lists exactly the public pages", async () => {
+test("sitemap lists exactly the public pages, besides posts", async () => {
   const { status, body } = await get("/sitemap.xml")
   assert.equal(status, 200)
   const listed = [...body.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
-  assert.deepEqual(listed.sort(), paths.map(expectedUrl).sort())
+  const pages = listed.filter((url) => !/\/blog\/[a-z0-9-]+$/.test(url))
+  assert.deepEqual(pages.sort(), paths.map(expectedUrl).sort())
 })
 
 for (const path of paths) {
@@ -301,4 +302,19 @@ test("a trailing slash redirects once to the preferred address", async () => {
   const response = await get("/work/?utm_source=ad")
   assert.equal(response.status, 308)
   assert.match(response.headers.location, /\/work\?utm_source=ad$/)
+})
+
+test("the blog lists posts as cards, keeping the addresses the homepage links to", async () => {
+  const html = withoutScripts((await get("/blog")).body)
+  assert.doesNotMatch(html, /Latest articles|All articles/)
+  for (const id of ["health-map", "bespoke-orders"])
+    assert.match(html, new RegExp(`<article[^>]*aria-labelledby="${id}"[^>]*data-slot="card"|<article[^>]*data-slot="card"[^>]*aria-labelledby="${id}"`))
+})
+
+test("the sitemap lists every published post with the date it last changed", async () => {
+  const listing = withoutScripts((await get("/blog")).body)
+  const posts = [...new Set([...listing.matchAll(/href="(\/blog\/[a-z0-9-]+)"/g)].map((match) => match[1]))]
+  const sitemap = (await get("/sitemap.xml")).body
+  for (const path of posts)
+    assert.match(sitemap, new RegExp(`<loc>https://onimisea\\.com${path}</loc>\\s*<lastmod>`))
 })

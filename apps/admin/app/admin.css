@@ -1,0 +1,30 @@
+/*
+ * Admin fields and buttons show their state with the border colour, with no
+ * outline or ring. Unlayered, so it wins over the shared utility classes.
+ */
+input,
+textarea,
+select,
+button,
+[data-slot="button"],
+[data-slot="checkbox"] > span,
+[role="textbox"] {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Fields: hovered, focused or holding a value. */
+input:not([type="checkbox"]):is(:hover, :focus),
+input[placeholder]:not([type="file"], [type^="date"]):not(:placeholder-shown),
+textarea:is(:hover, :focus),
+textarea[placeholder]:not(:placeholder-shown),
+select:is(:hover, :focus),
+select:has(option:checked:not([value=""])),
+[data-filled],
+[data-editor]:is(:hover, :focus-within),
+[data-slot="checkbox"]:is(:hover, :focus-within, [data-selected]) > span,
+/* Buttons: hovered or focused. */
+button:is(:hover, :focus),
+[data-slot="button"]:is(:hover, :focus) {
+  border-color: var(--color-solar-orange);
+}

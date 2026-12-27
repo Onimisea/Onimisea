@@ -1,6 +1,7 @@
 import { expect } from "@workspace/blog/client"
 import {
   headings,
+  publishProblems,
   validateDocument,
   type ContentDocument,
   type ContentNode,
@@ -80,6 +81,7 @@ export async function publishArticle(
     throw new HttpError(422, "The content is not valid", validation.errors)
 
   const uses = references(validation.document, revision)
+  let featuredKind: string | null = null
   if (uses.size) {
     const media = expect(
       await context.db
@@ -98,7 +100,16 @@ export async function publishArticle(
         )
       }
     }
+    featuredKind = media.find((item) => item.id === revision.featured_media_id)?.kind ?? null
   }
+
+  const problems = publishProblems({
+    excerpt: revision.excerpt,
+    body: validation.document,
+    featured: { kind: featuredKind, alt: revision.featured_alt, transcript: revision.featured_transcript },
+  })
+  if (problems.length)
+    throw new HttpError(422, `Before publishing, add ${problems.join(", ")}`, problems)
 
   try {
     for (const mediaId of uses.keys()) await promote(context, mediaId)

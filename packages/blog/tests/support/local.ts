@@ -12,7 +12,7 @@ export const skip = local.url
   : "the local Supabase stack is not configured"
 
 export const unique = () => crypto.randomUUID().slice(0, 8)
-export const password = "local-test-password"
+export const password = "Local-test-password-1"
 
 export async function signedIn(email: string) {
   const client = createPublicClient(local.url, local.anonKey)

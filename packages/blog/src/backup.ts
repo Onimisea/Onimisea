@@ -2,7 +2,7 @@
 
 import { gzipSync } from "node:zlib"
 
-import type { Storage } from "./storage.ts"
+import { PUBLISHED_PREFIX, publishedObjectKey, type Storage } from "./storage.ts"
 
 const DATABASE_COPIES = 30
 const DELETED_KEPT_DAYS = 30
@@ -57,7 +57,7 @@ export async function backupMedia(
     now = new Date(),
   }: { source: string; backup: string; now?: Date }
 ) {
-  const originals = await storage.list(source)
+  const originals = (await storage.list(source)).filter(({ key }) => !key.startsWith(PUBLISHED_PREFIX))
   const copies = new Map(
     (await storage.list(backup, "media/")).map((o) => [
       o.key.slice("media/".length),
@@ -154,6 +154,6 @@ export async function restoreMedia(
   for (const { key } of copies) {
     await storage.copy(backup, source, key, key.slice("media/".length))
   }
-  for (const key of publicKeys) await storage.copy(source, publicBucket, key)
+  for (const key of publicKeys) await storage.copy(source, publicBucket, key, publishedObjectKey(source, publicBucket, key))
   return { restored: copies.length, republished: publicKeys.length }
 }

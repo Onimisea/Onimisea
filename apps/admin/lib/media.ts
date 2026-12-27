@@ -1,7 +1,8 @@
-// Files move: browser → private bucket → (on publish) public bucket.
+// Files move: browser → private originals → isolated published copies.
 
 import { DatabaseError, expect } from "@workspace/blog/client"
 import type { Database } from "@workspace/blog/database.types"
+import { publishedObjectKey } from "@workspace/blog/storage"
 import {
   checkUpload,
   matchesType,
@@ -117,7 +118,7 @@ export async function privateUrl(context: Context, id: string) {
   }
 }
 
-/** Copies one approved file to the public bucket. Safe to repeat. */
+/** Copies one approved file to the published location. Safe to repeat. */
 export async function promote(context: Context, id: string) {
   const media = await findMedia(context, id)
   if (media.status !== "ready")
@@ -132,7 +133,8 @@ export async function promote(context: Context, id: string) {
   await context.storage.copy(
     context.privateBucket,
     context.publicBucket,
-    media.object_key
+    media.object_key,
+    publishedObjectKey(context.privateBucket, context.publicBucket, media.object_key)
   )
   expect(
     await context.db
@@ -168,7 +170,7 @@ export async function cleanup(context: Context) {
   const orphans = expect(await context.db.rpc("orphaned_public_media"))
   for (const orphan of orphans) {
     // Object first: if the update fails, the next run finds it again.
-    await context.storage.remove(context.publicBucket, orphan.object_key)
+    await context.storage.remove(context.publicBucket, publishedObjectKey(context.privateBucket, context.publicBucket, orphan.object_key))
     expect(
       await context.db
         .from("media_assets")
@@ -197,7 +199,7 @@ export async function deleteMedia(context: Context, id: string) {
   const media = await findMedia(context, id)
   // The record goes first: the database refuses while anything refers to it.
   expect(await context.db.from("media_assets").delete().eq("id", id))
-  await context.storage.remove(context.publicBucket, media.object_key)
+  await context.storage.remove(context.publicBucket, publishedObjectKey(context.privateBucket, context.publicBucket, media.object_key))
   await context.storage.remove(context.privateBucket, media.object_key)
   return { id }
 }

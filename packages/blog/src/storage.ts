@@ -18,6 +18,12 @@ export interface StoredObject {
 
 export type Storage = ReturnType<typeof createStorage>
 
+/** One private R2 bucket can hold originals and isolated published copies. */
+export const PUBLISHED_PREFIX = "published/"
+export function publishedObjectKey(privateBucket: string, publicBucket: string, key: string) {
+  return privateBucket === publicBucket ? `${PUBLISHED_PREFIX}${key}` : key
+}
+
 const UPLOAD_SECONDS = 15 * 60
 const DOWNLOAD_SECONDS = 60 * 60
 
@@ -96,6 +102,15 @@ export function createStorage(config: StorageConfig) {
 
     signDownload: (bucket: string, key: string) =>
       sign(address(bucket, key), DOWNLOAD_SECONDS, { method: "GET" }),
+
+    /** Stream an object without disclosing a signed storage URL or credentials. */
+    readObject(bucket: string, key: string, method: "GET" | "HEAD", range?: string) {
+      return send(address(bucket, key), {
+        method,
+        headers: range ? { range } : undefined,
+        cache: "no-store",
+      }, [404, 416])
+    },
 
     async head(bucket: string, key: string) {
       const response = await send(
