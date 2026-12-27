@@ -1,0 +1,5 @@
+{
+  "extends": "@workspace/typescript-config/base.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] },
+  "include": ["src", "tests", "cloudflare.config.ts", "vite.config.ts"]
+}

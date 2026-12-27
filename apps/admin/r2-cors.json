@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://admin.onimisea.com"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
