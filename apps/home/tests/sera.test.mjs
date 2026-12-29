@@ -84,15 +84,17 @@ test("speech activity is derived from transient audio samples, not a transcript"
   assert.equal(h.states.at(-1).speaking, false)
 })
 
-test("welcome is delayed five seconds and remembered for the browser tab", async () => {
-  const { SERA_WELCOME_DELAY_MS, welcomeAlreadyShown, rememberWelcome } = await import("../lib/sera-welcome.ts")
+test("welcome starts after five seconds on every document load, including reloads", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const { SERA_WELCOME_DELAY_MS } = await import("../lib/sera-welcome.ts")
   assert.equal(SERA_WELCOME_DELAY_MS, 5000)
-  const values = new Map()
-  const storage = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) }
-  assert.equal(welcomeAlreadyShown(storage), false)
-  rememberWelcome(storage)
-  assert.equal(welcomeAlreadyShown(storage), true)
-  assert.equal(welcomeAlreadyShown({ getItem() { throw Error("blocked") } }), false)
+  const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
+  // Never let a prior visit or reload's storage suppress a fresh page timer.
+  assert.doesNotMatch(source, /sessionStorage|localStorage|welcomeAlreadyShown|rememberWelcome/)
+  assert.match(source, /const welcomeHandled = useRef\(false\)/)
+  assert.match(source, /setTimeout\(\(\) => \{\s*due = true\s*maybeWelcome\(\)\s*\}, SERA_WELCOME_DELAY_MS\)/)
+  // Within this document, manual opening and dismissal still prevent a surprise reopening.
+  assert.match(source, /function onOpenChange\(open: boolean\) \{\s*welcomeHandled.current = true/)
 })
 
 test("Sera never substitutes device speech for the configured Retell voice", async () => {

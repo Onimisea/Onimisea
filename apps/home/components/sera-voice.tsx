@@ -11,8 +11,6 @@ import {
   SERA_WELCOME_DELAY_MS,
   SeraWelcomePlayback,
   type SeraWelcomeStatus,
-  rememberWelcome,
-  welcomeAlreadyShown,
 } from "@/lib/sera-welcome"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -60,16 +58,13 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   }, [session, welcome])
 
   useEffect(() => {
-    // The SSR and initial hydrated state are always collapsed.
-    try {
-      if (welcomeAlreadyShown(window.sessionStorage)) return
-    } catch { /* sessionStorage can be unavailable */ }
+    // Each newly loaded document starts collapsed and gets a fresh timer.
+    // The in-memory guard only prevents reopening within this document.
 
     let due = false
     function maybeWelcome() {
       if (!due || welcomeHandled.current || document.visibilityState !== "visible") return
       welcomeHandled.current = true
-      try { rememberWelcome(window.sessionStorage) } catch { /* storage unavailable */ }
       // Automatic expansion is deliberately non-modal and does not steal focus.
       setIsOpen(true)
       void welcome.play()
@@ -90,7 +85,6 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
 
   function onOpenChange(open: boolean) {
     welcomeHandled.current = true
-    try { rememberWelcome(window.sessionStorage) } catch { /* storage unavailable */ }
     if (!open) {
       welcome.stop()
       session.reset()

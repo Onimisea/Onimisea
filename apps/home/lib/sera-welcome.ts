@@ -1,13 +1,4 @@
 export const SERA_WELCOME_DELAY_MS = 5_000
-export const SERA_WELCOME_KEY = "sera-welcome-shown"
-
-export function welcomeAlreadyShown(storage: Pick<Storage, "getItem">) {
-  try { return storage.getItem(SERA_WELCOME_KEY) === "1" } catch { return false }
-}
-
-export function rememberWelcome(storage: Pick<Storage, "setItem">) {
-  try { storage.setItem(SERA_WELCOME_KEY, "1") } catch { /* private storage may be unavailable */ }
-}
 
 // Captured from the published V2 Retell agent (Cimo), receive-only; no visitor audio.
 export const SERA_WELCOME_AUDIO = "/audio/sera-cimo-welcome.wav"
