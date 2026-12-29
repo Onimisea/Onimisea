@@ -194,11 +194,15 @@ test("auto-open plays the recording without starting the live microphone session
   assert.match(source, /isWelcomeActivation\(event\)/)
 })
 
-test("idle Sera is ready to talk, not described as voice off", async () => {
+test("readiness is the CTA label, not a duplicate idle status", async () => {
   const { readFile } = await import("node:fs/promises")
   const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
-  assert.doesNotMatch(source, /"Voice off"/)
-  assert.match(source, /: "Ready to talk"/)
+  assert.doesNotMatch(source, /"Voice off"|"Start voice"/)
+  const status = source.slice(source.indexOf("const status ="), source.indexOf("\n  return ("))
+  assert.doesNotMatch(status, /Ready to talk/)
+  assert.match(status, /: null/)
+  assert.match(source, /\{status && <p role="status"/)
+  assert.match(source, /active \? "Stop voice" : "Ready to talk"/)
   assert.match(source, /"Sera is speaking"/)
   assert.match(source, /"Listening"/)
   assert.match(source, /"Connecting…"/)

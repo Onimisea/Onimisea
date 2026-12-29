@@ -133,7 +133,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     : state.status === "error" ? "Unable to connect"
     : welcomeStatus === "playing" ? "Sera is speaking"
     : welcomeStatus === "loading" ? "Preparing welcome…"
-    : "Ready to talk"
+    : null
 
   return (
     <SeraContext.Provider value={() => onOpenChange(true)}>
@@ -162,19 +162,18 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
               <div className="flex size-16 items-center justify-center rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange">
                 <AudioLines aria-hidden="true" className={state.speaking || welcomeStatus === "playing" ? "size-8 motion-safe:animate-pulse" : "size-8"} strokeWidth={1.7} />
               </div>
-              <p role="status" className="text-sm text-cool-silver">{status}</p>
+              {status && <p role="status" className="text-sm text-cool-silver">{status}</p>}
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
               <Button
                 ref={voiceToggle}
                 variant={active ? "outline-brand" : "brand"}
                 size="lg"
                 className="min-h-11 w-full"
-                aria-label="Voice conversation"
                 aria-pressed={active}
                 onPress={() => active ? session.end() : start()}
               >
                 {active ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
-                {active ? "Stop voice" : "Start voice"}
+                {active ? "Stop voice" : "Ready to talk"}
               </Button>
             </div>
           </NonModalDialog>

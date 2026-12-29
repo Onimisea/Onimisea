@@ -155,7 +155,7 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           This Privacy Policy and our{" "}
           <Link href="/terms">Terms of Use</Link> explain how your information
           is used and are available from the website footer. To speak with
-          Sera, choose Start voice and allow microphone access. You may stop
+          Sera, choose Ready to talk and allow microphone access. You may stop
           the conversation at any time.
         </p>
         <p>
