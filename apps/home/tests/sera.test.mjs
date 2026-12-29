@@ -26,12 +26,12 @@ test("attribution is limited to a path and validated campaign labels", () => {
   assert.deepEqual(seraMetadata("https://onimisea.com/?utm_source=private@example.com&utm_campaign=invalid%20value"), { source_page: "/" })
 })
 
-test("only one call starts, with the published version and no transcript stream", () => {
+test("only one call starts, with published V3 (follow-up opening) and no transcript stream", () => {
   const h = harness()
   h.controller.start({ source_page: "/" })
   h.controller.start({ source_page: "/" })
   assert.equal(h.starts, 1)
-  assert.equal(h.config.agent_version, 2)
+  assert.equal(h.config.agent_version, 3)
   assert.equal(h.config.transcript, false)
   assert.equal(h.states.at(-1).status, "connecting")
   h.hooks.onStatus("live")

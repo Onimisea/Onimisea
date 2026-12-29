@@ -3,7 +3,8 @@ import type { WebCallOptions } from "retell-client-js-sdk"
 export const SERA_AGENT_ID = "agent_7e5daac1cc7393d81baad413fd"
 // This is intentionally browser-visible, restricted in Retell to onimisea.com.
 export const SERA_PUBLIC_KEY = "public_key_4c832fe7f7cedeeeece46"
-export const SERA_AGENT_VERSION = 2
+// V3 starts with a discovery question; the website plays the original welcome separately.
+export const SERA_AGENT_VERSION = 3
 export const SERA_MAX_SESSION_MS = 10 * 60 * 1000
 
 type Metadata = Record<string, string>
