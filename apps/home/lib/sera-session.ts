@@ -1,4 +1,5 @@
 import type { WebCallOptions } from "retell-client-js-sdk"
+import { QUIET_WAVEFORM, waveformLevels } from "./sera-waveform.ts"
 
 export const SERA_AGENT_ID = "agent_7e5daac1cc7393d81baad413fd"
 // This is intentionally browser-visible, restricted in Retell to onimisea.com.
@@ -48,6 +49,8 @@ export class SeraSession {
   private generation = 0
   private state = initialSeraState
   private lastSpeech = 0
+  private levels = QUIET_WAVEFORM
+  private lastAudio = 0
   private timer: ReturnType<typeof setTimeout> | undefined
 
   private createCall: CreateCall
@@ -63,11 +66,18 @@ export class SeraSession {
     this.update(state)
   }
 
+  /** Only derived RMS amplitudes are kept, and dropped if no new audio arrives. */
+  readWaveform(now = Date.now()): readonly number[] {
+    return this.state.status === "live" && now - this.lastAudio < 150 ? this.levels : QUIET_WAVEFORM
+  }
+
   start(metadata: Metadata) {
     if (this.state.status === "connecting" || this.state.status === "live") return
     const generation = ++this.generation
     const current = () => generation === this.generation
     this.lastSpeech = 0
+    this.levels = QUIET_WAVEFORM
+    this.lastAudio = 0
     this.publish({ ...initialSeraState, status: "connecting" })
     try {
       const call = this.createCall({
@@ -85,7 +95,9 @@ export class SeraSession {
           },
           onAudio: (samples) => {
             if (!current() || this.state.status !== "live" || !samples.length) return
-            // Only derive activity; never save, replay, or transmit samples.
+            // Derive activity and visual amplitudes; never save, replay, or transmit samples.
+            this.levels = waveformLevels(samples)
+            this.lastAudio = Date.now()
             let sum = 0
             for (const sample of samples) sum += sample * sample
             const now = Date.now()
@@ -118,6 +130,8 @@ export class SeraSession {
     ++this.generation
     clearTimeout(this.timer)
     this.timer = undefined
+    this.levels = QUIET_WAVEFORM
+    this.lastAudio = 0
     const call = this.call
     this.call = null
     if (call) void call.end().catch(() => {})

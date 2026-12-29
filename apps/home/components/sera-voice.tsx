@@ -14,6 +14,8 @@ import {
   SeraWelcomePlayback,
   type SeraWelcomeStatus,
 } from "@/lib/sera-welcome"
+import { SeraWaveform } from "@/components/sera-waveform"
+import { decodeWelcomeWaveform, type WelcomeWaveform } from "@/lib/sera-waveform"
 import { Button } from "@workspace/ui/components/button"
 import {
   NonModalDialog,
@@ -36,6 +38,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [state, setState] = useState(initialSeraState)
   const welcomeAudio = useRef<HTMLAudioElement>(null)
+  const welcomeSignal = useRef<WelcomeWaveform | null>(null)
   const [welcomeStatus, setWelcomeStatus] = useState<SeraWelcomeStatus>("idle")
   const [welcome] = useState(() => new SeraWelcomePlayback(() => welcomeAudio.current, setWelcomeStatus))
   const welcomeHandled = useRef(false)
@@ -47,6 +50,19 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     (options) => new RetellClient({ key: SERA_PUBLIC_KEY }).createWebCall(options),
     setState
   ))
+
+  useEffect(() => {
+    // Analyze the public greeting data independently. Never interfere with playback,
+    // request microphone permission, or create another audio context or Retell call.
+    const controller = new AbortController()
+    void fetch(SERA_WELCOME_AUDIO, { signal: controller.signal })
+      .then((response) => response.ok ? response.arrayBuffer() : null)
+      .then((buffer) => {
+        if (buffer && !controller.signal.aborted) welcomeSignal.current = decodeWelcomeWaveform(buffer)
+      })
+      .catch(() => { /* Playback remains available even if visualization data fails. */ })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     const closeCall = () => {
@@ -159,9 +175,13 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
               </Button>
             </DialogHeader>
             <div className="flex flex-col items-center gap-3">
-              <div className="flex size-16 items-center justify-center rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange">
-                <AudioLines aria-hidden="true" className={state.speaking || welcomeStatus === "playing" ? "size-8 motion-safe:animate-pulse" : "size-8"} strokeWidth={1.7} />
-              </div>
+              <SeraWaveform
+                expanded={active || welcomeStatus === "playing"}
+                welcomePlaying={welcomeStatus === "playing"}
+                session={session}
+                welcomeAudio={welcomeAudio}
+                welcomeSignal={welcomeSignal}
+              />
               {status && <p role="status" className="text-sm text-cool-silver">{status}</p>}
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
               <Button
