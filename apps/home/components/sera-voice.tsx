@@ -7,7 +7,10 @@ import {
   seraMetadata,
 } from "@/lib/sera-session"
 import {
+  SERA_WELCOME_AUDIO,
   SERA_WELCOME_DELAY_MS,
+  SeraWelcomePlayback,
+  type SeraWelcomeStatus,
   rememberWelcome,
   welcomeAlreadyShown,
 } from "@/lib/sera-welcome"
@@ -17,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { AudioLines, Mic, MicOff, X } from "lucide-react"
+import { AudioLines, Mic, MicOff, Volume2, X } from "lucide-react"
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { RetellClient } from "retell-client-js-sdk"
 
@@ -32,6 +35,9 @@ export function useAskSera() {
 export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [state, setState] = useState(initialSeraState)
+  const welcomeAudio = useRef<HTMLAudioElement>(null)
+  const [welcomeStatus, setWelcomeStatus] = useState<SeraWelcomeStatus>("idle")
+  const [welcome] = useState(() => new SeraWelcomePlayback(() => welcomeAudio.current, setWelcomeStatus))
   const welcomeHandled = useRef(false)
   const focusOnOpen = useRef(false)
   const launcher = useRef<HTMLButtonElement>(null)
@@ -43,6 +49,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const closeCall = () => {
+      welcome.stop()
       session.reset()
     }
     window.addEventListener("pagehide", closeCall)
@@ -50,7 +57,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("pagehide", closeCall)
       closeCall()
     }
-  }, [session])
+  }, [session, welcome])
 
   useEffect(() => {
     // The SSR and initial hydrated state are always collapsed.
@@ -65,6 +72,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
       try { rememberWelcome(window.sessionStorage) } catch { /* storage unavailable */ }
       // Automatic expansion is deliberately non-modal and does not steal focus.
       setIsOpen(true)
+      void welcome.play()
     }
     const timeout = window.setTimeout(() => {
       due = true
@@ -78,12 +86,13 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timeout)
       document.removeEventListener("visibilitychange", onVisibilityChange)
     }
-  }, [])
+  }, [welcome])
 
   function onOpenChange(open: boolean) {
     welcomeHandled.current = true
     try { rememberWelcome(window.sessionStorage) } catch { /* storage unavailable */ }
     if (!open) {
+      welcome.stop()
       session.reset()
       launcher.current?.focus()
     } else {
@@ -100,6 +109,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   }, [isOpen])
 
   const start = () => {
+    welcome.stop()
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       // Retell will handle microphone denial when the browser is supported.
       setState({ ...initialSeraState, status: "error", message: "Voice requires a secure browser with microphone support." })
@@ -112,11 +122,14 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const status = state.status === "connecting" ? "Connecting…"
     : state.status === "live" ? state.speaking ? "Sera is speaking" : "Listening"
     : state.status === "error" ? "Unable to connect"
+    : welcomeStatus === "playing" ? "Sera is speaking"
+    : welcomeStatus === "loading" ? "Preparing welcome…"
     : "Voice off"
 
   return (
     <SeraContext.Provider value={() => onOpenChange(true)}>
       {children}
+      <audio ref={welcomeAudio} src={SERA_WELCOME_AUDIO} preload="auto" data-sera-welcome={welcomeStatus} onEnded={() => welcome.ended()} />
       <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
         {isOpen && (
           <NonModalDialog
@@ -138,10 +151,16 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
             </DialogHeader>
             <div className="flex flex-col items-center gap-3">
               <div className="flex size-16 items-center justify-center rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange">
-                <AudioLines aria-hidden="true" className={state.speaking ? "size-8 motion-safe:animate-pulse" : "size-8"} strokeWidth={1.7} />
+                <AudioLines aria-hidden="true" className={state.speaking || welcomeStatus === "playing" ? "size-8 motion-safe:animate-pulse" : "size-8"} strokeWidth={1.7} />
               </div>
               <p role="status" className="text-sm text-cool-silver">{status}</p>
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
+              {(welcomeStatus === "blocked" || welcomeStatus === "unavailable") && !active && (
+                <Button variant="outline-brand" size="lg" className="min-h-11 w-full" onPress={() => { void welcome.play() }}>
+                  <Volume2 aria-hidden="true" />
+                  Hear Sera
+                </Button>
+              )}
               <Button
                 ref={voiceToggle}
                 variant={active ? "outline-brand" : "brand"}

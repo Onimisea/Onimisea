@@ -101,3 +101,65 @@ test("Sera never substitutes device speech for the configured Retell voice", asy
   assert.doesNotMatch(source, /speechSynthesis|SpeechSynthesisUtterance|SERA_WELCOME_TEXT|speakSeraWelcome/)
   assert.match(source, /new RetellClient/)
 })
+
+test("the greeting is the captured audio asset, not a new Retell call", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const { SERA_WELCOME_AUDIO, SeraWelcomePlayback } = await import("../lib/sera-welcome.ts")
+  assert.equal(SERA_WELCOME_AUDIO, "/audio/sera-cimo-welcome.wav")
+  const audio = await readFile(new URL(`../public${SERA_WELCOME_AUDIO}`, import.meta.url))
+  assert.equal(audio.subarray(0, 4).toString(), "RIFF")
+  assert.equal(audio.subarray(8, 12).toString(), "WAVE")
+  assert.equal(audio.readUInt32LE(24), 24000)
+  assert.ok(audio.length > 100000)
+  const status = []
+  let playCount = 0, pauseCount = 0
+  const media = { currentTime: 0, play: async () => { playCount++ }, pause: () => { pauseCount++ } }
+  const welcome = new SeraWelcomePlayback(() => media, (s) => status.push(s))
+  await welcome.play()
+  assert.equal(playCount, 1)
+  assert.equal(status.at(-1), "playing")
+  welcome.ended()
+  assert.equal(status.at(-1), "finished")
+  welcome.stop()
+  assert.equal(pauseCount, 1)
+  assert.equal(status.at(-1), "idle")
+})
+
+test("blocked autoplay offers the same recording on user interaction", async () => {
+  const { SeraWelcomePlayback } = await import("../lib/sera-welcome.ts")
+  const status = []
+  let attempts = 0
+  const media = { currentTime: 0, play: async () => {
+    if (++attempts === 1) throw new DOMException("Autoplay blocked", "NotAllowedError")
+  }, pause() {} }
+  const welcome = new SeraWelcomePlayback(() => media, (s) => status.push(s))
+  await welcome.play()
+  assert.equal(status.at(-1), "blocked")
+  await welcome.play()
+  assert.equal(status.at(-1), "playing")
+  assert.equal(attempts, 2)
+})
+
+test("stopping the welcome cancels pending playback and ignores late results", async () => {
+  const { SeraWelcomePlayback } = await import("../lib/sera-welcome.ts")
+  const status = []
+  let resolve
+  const media = { currentTime: 0, play: () => new Promise((r) => { resolve = r }), pause() {} }
+  const welcome = new SeraWelcomePlayback(() => media, (s) => status.push(s))
+  const pending = welcome.play()
+  welcome.stop()
+  resolve()
+  await pending
+  assert.equal(status.at(-1), "idle")
+})
+
+test("auto-open plays the recording without starting the live microphone session", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
+  const timer = source.slice(source.indexOf("function maybeWelcome()"), source.indexOf("const timeout"))
+  assert.match(timer, /setIsOpen\(true\)/)
+  assert.match(timer, /welcome\.play\(\)/)
+  assert.doesNotMatch(timer, /session\.start|getUserMedia|RetellClient/)
+  assert.match(source, /preload="auto"/)
+  assert.match(source, /Hear Sera/)
+})
