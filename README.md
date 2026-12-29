@@ -134,10 +134,10 @@ and confirm the production hostnames serve their corresponding apps.
 
 ### Sera browser voice
 
-All Ask Sera buttons open the single root-layout voice panel. The browser calls
+All Ask Sera buttons and the fixed voice launcher open the single non-modal root-layout voice panel. The browser calls
 Retell using the domain-restricted public key in `apps/home/lib/sera-session.ts`
 and the tested, published agent version; no Retell private API key is shipped.
-The visitor must choose Continue before a call is created. The SDK transcript
+The visitor must toggle Start voice before a call is created. Stop voice and closing the panel end the session. The SDK transcript
 stream is disabled; only transient remote-audio level is used to indicate speech.
 Site attribution is limited to the source pathname and three validated UTM labels.
 

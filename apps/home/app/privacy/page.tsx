@@ -152,11 +152,11 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           necessary for your enquiry.
         </p>
         <p>
-          Before you start using Sera, we explain how your information will be
-          used and give you access to this Privacy Policy and our{" "}
-          <Link href="/terms">Terms of Use</Link>. By choosing to continue, you
-          agree to share the information needed for your conversation, enquiry
-          or booking. You may stop the conversation at any time.
+          This Privacy Policy and our{" "}
+          <Link href="/terms">Terms of Use</Link> explain how your information
+          is used and are available from the website footer. To speak with
+          Sera, choose Start voice and allow microphone access. You may stop
+          the conversation at any time.
         </p>
         <p>
           Sera uses Retell AI with Zero Data Retention

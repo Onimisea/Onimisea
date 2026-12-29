@@ -103,6 +103,22 @@ function Dialog({
   )
 }
 
+/** A persistent dialog surface without an overlay, scroll lock, or focus trap. */
+function NonModalDialog({ className, ...props }: React.ComponentProps<"section">) {
+  return (
+    <section
+      role="dialog"
+      aria-modal={false}
+      data-slot="dialog-content"
+      className={cn(
+        "grid gap-4 rounded-3xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-xl outline-none",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -178,6 +194,7 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
+  NonModalDialog,
   DialogTitle,
   DialogTrigger,
 }

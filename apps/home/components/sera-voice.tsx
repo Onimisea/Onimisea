@@ -8,14 +8,12 @@ import {
 } from "@/lib/sera-session"
 import { Button } from "@workspace/ui/components/button"
 import {
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@workspace/ui/components/sheet"
-import { Mic, MicOff, PhoneOff, Sparkle } from "lucide-react"
-import Link from "next/link"
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+  NonModalDialog,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
+import { AudioLines, Mic, MicOff, X } from "lucide-react"
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { RetellClient } from "retell-client-js-sdk"
 
 const SeraContext = createContext<(() => void) | null>(null)
@@ -29,6 +27,8 @@ export function useAskSera() {
 export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [state, setState] = useState(initialSeraState)
+  const launcher = useRef<HTMLButtonElement>(null)
+  const voiceToggle = useRef<HTMLButtonElement>(null)
   const [session] = useState(() => new SeraSession(
     (options) => new RetellClient({ key: SERA_PUBLIC_KEY }).createWebCall(options),
     setState
@@ -44,9 +44,16 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   }, [session])
 
   function onOpenChange(open: boolean) {
-    if (!open) session.reset()
+    if (!open) {
+      session.reset()
+      launcher.current?.focus()
+    }
     setIsOpen(open)
   }
+
+  useEffect(() => {
+    if (isOpen) voiceToggle.current?.focus()
+  }, [isOpen])
 
   const start = () => {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
@@ -57,66 +64,69 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     session.start(seraMetadata(window.location.href))
   }
 
-  const busy = state.status === "connecting" || state.status === "live"
+  const active = state.status === "connecting" || state.status === "live"
   const status = state.status === "connecting" ? "Connecting…"
-    : state.status === "live" ? state.speaking ? "Sera is speaking" : state.muted ? "Microphone muted" : "Listening"
-    : state.status === "ended" ? "Conversation ended"
+    : state.status === "live" ? state.speaking ? "Sera is speaking" : "Listening"
     : state.status === "error" ? "Unable to connect"
-    : "Voice assistant"
+    : "Voice off"
 
   return (
     <SeraContext.Provider value={() => onOpenChange(true)}>
       {children}
-      <SheetContent
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        side="bottom"
-        className="mx-auto max-h-[90dvh] max-w-lg overflow-y-auto rounded-t-2xl bg-midnight-navy pb-[env(safe-area-inset-bottom)] [--foreground:white] [--muted-foreground:var(--color-cool-silver)]"
-        closeButtonVariant="outline-brand"
-      >
-        <SheetHeader className="pr-16">
-          <SheetTitle className="text-xl font-semibold">Ask Sera</SheetTitle>
-          <SheetDescription>Onimisea’s AI voice assistant</SheetDescription>
-        </SheetHeader>
-        <div className="flex flex-col items-center gap-4 px-6 pb-6 text-center">
-          <div className="flex size-24 items-center justify-center rounded-full border border-solar-orange/50 bg-deep-navy-black text-solar-orange">
-            <Sparkle aria-hidden="true" className={state.speaking ? "size-12 motion-safe:animate-pulse" : "size-10"} strokeWidth={1.5} />
-          </div>
-          <p role="status" className="text-base font-semibold text-white">{status}</p>
-          {!busy && (
-            <>
-              <p className="text-sm leading-relaxed text-cool-silver">
-                Speak with Sera about Onimisea, ask about our services, or book a 30-minute discovery call.
-              </p>
-              <p className="text-left text-sm leading-relaxed text-cool-silver">
-                Retell AI temporarily processes your microphone audio with Zero Data Retention. We keep only necessary enquiry details and a short summary. By continuing, you agree to information use described in our{" "}
-                <Link href="/privacy" onClick={() => onOpenChange(false)} className="font-semibold text-solar-orange">Privacy Policy</Link>{" "}
-                and{" "}
-                <Link href="/terms" onClick={() => onOpenChange(false)} className="font-semibold text-solar-orange">Terms of Use</Link>.
-                You can stop at any time. Sessions are limited to 10 minutes.
-              </p>
-            </>
-          )}
-          {state.message && <p role={state.status === "error" ? "alert" : "status"} className="text-sm text-cool-silver">{state.message}</p>}
-          {busy ? (
-            <div className="flex w-full flex-wrap justify-center gap-3">
-              {state.status === "live" && (
-                <Button variant="outline-brand" size="lg" aria-pressed={state.muted} onPress={() => session.toggleMute()}>
-                  {state.muted ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
-                  {state.muted ? "Unmute" : "Mute"}
-                </Button>
-              )}
-              <Button variant="outline-brand" size="lg" onPress={() => session.end()}>
-                <PhoneOff aria-hidden="true" /> End call
+      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {isOpen && (
+          <NonModalDialog
+            id="sera-voice-dialog"
+            aria-labelledby="sera-voice-title"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation()
+                onOpenChange(false)
+              }
+            }}
+            className="w-[min(19rem,calc(100vw-2rem))] max-h-[calc(100dvh-7rem)] overflow-y-auto border-white/15 bg-midnight-navy text-white [--foreground:white] [--muted-foreground:var(--color-cool-silver)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
+          >
+            <DialogHeader className="flex-row items-center justify-between">
+              <DialogTitle id="sera-voice-title" className="text-lg font-semibold">Ask Sera</DialogTitle>
+              <Button variant="ghost" size="icon-sm" aria-label="Close Ask Sera" onPress={() => onOpenChange(false)}>
+                <X aria-hidden="true" className="size-5" />
+              </Button>
+            </DialogHeader>
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex size-16 items-center justify-center rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange">
+                <AudioLines aria-hidden="true" className={state.speaking ? "size-8 motion-safe:animate-pulse" : "size-8"} strokeWidth={1.7} />
+              </div>
+              <p role="status" className="text-sm text-cool-silver">{status}</p>
+              {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
+              <Button
+                ref={voiceToggle}
+                variant={active ? "outline-brand" : "brand"}
+                size="lg"
+                className="min-h-11 w-full"
+                aria-label="Voice conversation"
+                aria-pressed={active}
+                onPress={() => active ? session.end() : start()}
+              >
+                {active ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
+                {active ? "Stop voice" : "Start voice"}
               </Button>
             </div>
-          ) : (
-            <Button variant="brand" size="lg" className="min-h-11 w-full" onPress={start}>
-              <Mic aria-hidden="true" /> {state.status === "idle" ? "Continue and talk" : "Start a new conversation"}
-            </Button>
-          )}
-        </div>
-      </SheetContent>
+          </NonModalDialog>
+        )}
+        <Button
+          ref={launcher}
+          variant="brand"
+          size="icon-lg"
+          aria-label={isOpen ? "Close Sera voice panel" : "Open Ask Sera voice panel"}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? "sera-voice-dialog" : undefined}
+          onPress={() => onOpenChange(!isOpen)}
+          className="size-14 rounded-full border border-white/20 bg-solar-orange text-white shadow-lg"
+        >
+          {isOpen ? <X aria-hidden="true" className="size-6" /> : <AudioLines aria-hidden="true" className="size-7" strokeWidth={2} />}
+        </Button>
+      </div>
     </SeraContext.Provider>
   )
 }

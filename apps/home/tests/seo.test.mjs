@@ -366,3 +366,12 @@ test("the sitemap lists every published post with the date it last changed", asy
       new RegExp(`<loc>https://onimisea\\.com${path}</loc>\\s*<lastmod>`)
     )
 })
+
+test("every page renders the collapsed Sera voice launcher without a blocking dialog", async () => {
+  for (const path of paths) {
+    const html = withoutScripts((await get(path)).body)
+    assert.match(html, /aria-label="Open Ask Sera voice panel"/, path)
+    assert.doesNotMatch(html, /id="sera-voice-dialog"/, path)
+    assert.doesNotMatch(html, /Continue and talk|Retell AI temporarily processes your microphone audio/, path)
+  }
+})
