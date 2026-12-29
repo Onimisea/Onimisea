@@ -107,3 +107,73 @@ npm run restore -w @workspace/blog -- media
 
 The dump contains account emails and password hashes. Keep the backup bucket
 private.
+
+
+## Sera website voice enquiries
+
+Sera is configured for post-call extraction. The private `public.sera_leads`
+table in the existing Supabase project is the lead store. No separate Django
+backend is needed for Onimisea.com. Only an operator with server-side database
+privileges can review the table; neither anonymous nor ordinary signed-in
+website users can read it. Casual browsing and unconsented, unbooked enquiries
+do not create contact records. Confirmed bookings require a matching successful
+native Cal.com tool result. The webhook never logs or persists raw payloads,
+transcripts, recording links, or audio. Only the approved extraction fields,
+booking reference, constrained attribution, timestamps and notification status
+are stored.
+
+### Test and deploy
+
+From `fe/`, with the existing linked Supabase production project:
+
+```sh
+npm run test:sera
+npx supabase test db              # local Supabase running; includes RLS checks
+npx supabase db push --dry-run     # review pending migrations before applying
+npx supabase db push
+npx supabase functions deploy sera-leads
+```
+
+Configure the function's encrypted secrets in the Supabase dashboard (or via
+the CLI using securely managed values):
+
+| Setting | Purpose |
+|---|---|
+| `RETELL_WEBHOOK_SIGNING_KEY` | Retell key designated for webhook HMAC verification |
+| `SERA_AGENT_ID` | Exact website voice agent ID (currently `agent_7e5daac1cc7393d81baad413fd`) |
+| `RESEND_API_KEY` | Sending-only key for the verified sender domain |
+| `SERA_NOTIFY_FROM` | Sender on that verified domain |
+| `SERA_NOTIFY_TO` | Ahmed's approved notification email |
+| `SERA_NOTIFICATION_RETRY_SECRET` | Independently generated random secret, at least 32 characters, for the notification retry job |
+
+The Edge Function already receives its Supabase URL and server-only service
+role key from Supabase; do not copy them into client settings. The optional
+`SERA_BOOKING_TOOL_NAME` defaults to the configured `book_calcom_appointment`.
+Set the Retell agent's webhook URL to the deployed `sera-leads` function URL
+only after deploying and configuring the signing key. Subscribe to
+`call_analyzed` events if selectable. Keep Retell Zero Data Retention enabled.
+
+Store the retry URL and its authorization secret securely (e.g. Supabase
+Vault); schedule a POST to the same function URL with `/retry` appended and
+`Authorization: Bearer <retry-secret>` every 10 minutes using Supabase Cron.
+The job retries pending emails for up to 23 hours with a stable provider
+idempotency key; older pending records require operator reconciliation.
+Email failure does not block database persistence. The owner alert is minimal
+and references the private lead record, not the transcript or contact details.
+
+### Before publishing Sera
+
+- Apply migration, check RLS/grants and test the deployed webhook rejects missing,
+  wrong and stale signatures.
+- Complete a consented test enquiry and a Cal.com test booking. Verify the live
+  provider's tool event shape and booking UID/start time match the receiver.
+  Confirm only one lead and one email per delivered event. Cancel any test booking.
+- Check a casual conversation and a declined follow-up do not create lead rows.
+- Verify email failure leaves a pending lead and the scheduled retry works.
+- Confirm the agreed lead retention period and ensure production database backups
+  cover this table in the private backup destination.
+- Add the source page and campaign attribution to the web-call creation flow
+  when integrating the website widget. Test the end-to-end flow, including
+  the privacy/consent notice and Zero Data Retention.
+- Later, implement signed Cal.com changes for rescheduling/cancellation and
+  manual sales pipeline management. Cal.com remains the calendar source of truth.

@@ -13,7 +13,8 @@
     "create-admin": "node scripts/create-admin.mts",
     "reset-admin": "node scripts/reset-admin.mts",
     "test:admin": "node --test scripts/admin-project.test.mts",
-    "copy-posts": "node scripts/copy-posts.mts"
+    "copy-posts": "node scripts/copy-posts.mts",
+    "test:sera": "node --test supabase/functions/sera-leads/handler.test.ts"
   },
   "devDependencies": {
     "@workspace/eslint-config": "*",
