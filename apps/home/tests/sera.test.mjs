@@ -193,3 +193,13 @@ test("auto-open plays the recording without starting the live microphone session
   assert.match(source, /event\.composedPath\(\)\.includes\(seraControls\.current\)/)
   assert.match(source, /isWelcomeActivation\(event\)/)
 })
+
+test("idle Sera is ready to talk, not described as voice off", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
+  assert.doesNotMatch(source, /"Voice off"/)
+  assert.match(source, /: "Ready to talk"/)
+  assert.match(source, /"Sera is speaking"/)
+  assert.match(source, /"Listening"/)
+  assert.match(source, /"Connecting…"/)
+})

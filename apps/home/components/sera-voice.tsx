@@ -133,7 +133,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     : state.status === "error" ? "Unable to connect"
     : welcomeStatus === "playing" ? "Sera is speaking"
     : welcomeStatus === "loading" ? "Preparing welcome…"
-    : "Voice off"
+    : "Ready to talk"
 
   return (
     <SeraContext.Provider value={() => onOpenChange(true)}>
