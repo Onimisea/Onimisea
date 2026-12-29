@@ -314,7 +314,9 @@ export default function ManagedAIWebsitePage() {
               </p>
               <p className="mt-3 max-w-[65ch] site-body-copy text-pretty text-cool-silver">
                 Take website upkeep off your plate and have someone to turn to
-                when things change. Each month, see which inquiries fit your
+                when things change. Ongoing management includes technical SEO,
+                on-page optimisation, local SEO, AI search optimisation and
+                performance monitoring. Each month, see which inquiries fit your
                 business and how many turned into scheduled visits.
               </p>
             </div>
@@ -405,13 +407,12 @@ export default function ManagedAIWebsitePage() {
             <span className={hero.accent}>win more work.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl site-body-copy text-pretty text-cool-silver">
-            Sera is coming soon. When it’s ready, select Ask Sera to speak with
-            our browser voice assistant about what this service costs, how it
+            Select Ask Sera to speak with our browser voice assistant about what this service costs, how it
             works with your current website or booking system, or a question
             your customers ask before they book.
           </p>
           <p className="mx-auto mt-3 max-w-2xl site-body-copy text-pretty text-cool-silver">
-            You’ll also be able to book a 30-minute call with Ahmed. You’ll pick
+            You can also book a 30-minute call with Ahmed. You’ll pick
             a time shown in your time zone and check it with your email address
             before it’s booked.
           </p>

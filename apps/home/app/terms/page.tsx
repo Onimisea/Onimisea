@@ -161,8 +161,8 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           sharing them with us, you allow us and our relevant service providers
           to process them for the purposes described in our Privacy Policy,
           including understanding your needs, answering questions, arranging
-          appointments and providing agreed services. Sera will use Zero Data
-          Retention for browser voice conversations when it launches. We retain
+          appointments and providing agreed services. Sera uses Zero Data
+          Retention for browser voice conversations. We retain
           only the information needed to assist you and a short conversation
           summary.
         </p>

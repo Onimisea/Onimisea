@@ -1,0 +1,125 @@
+import type { WebCallOptions } from "retell-client-js-sdk"
+
+export const SERA_AGENT_ID = "agent_7e5daac1cc7393d81baad413fd"
+// This is intentionally browser-visible, restricted in Retell to onimisea.com.
+export const SERA_PUBLIC_KEY = "public_key_4c832fe7f7cedeeeece46"
+export const SERA_AGENT_VERSION = 2
+export const SERA_MAX_SESSION_MS = 10 * 60 * 1000
+
+type Metadata = Record<string, string>
+export function seraMetadata(url: string): Metadata {
+  const location = new URL(url)
+  const metadata: Metadata = {}
+  if (location.pathname.length <= 200 && /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]*$/.test(location.pathname)) {
+    metadata.source_page = location.pathname
+  }
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = location.searchParams.get(key)
+    if (value && /^[a-zA-Z0-9_-]{1,100}$/.test(value)) metadata[key] = value
+  }
+  return metadata
+}
+
+export type SeraState = {
+  status: "idle" | "connecting" | "live" | "ended" | "error"
+  muted: boolean
+  speaking: boolean
+  message?: string
+}
+export const initialSeraState: SeraState = { status: "idle", muted: false, speaking: false }
+type VoiceCall = {
+  end: () => Promise<void>
+  mute: () => void
+  unmute: () => void
+}
+type CreateCall = (options: WebCallOptions) => VoiceCall
+
+function safeError(error: Error): string {
+  if (/permission|notallowed|microphone|notfound|notreadable/i.test(error.name + " " + error.message)) {
+    return "Microphone access is unavailable. Allow access in your browser settings and try again."
+  }
+  return "Sera couldn't connect. Check your connection and try again."
+}
+
+/** One live session per page. The SDK handles transient voice transport without saving transcripts. */
+export class SeraSession {
+  private call: VoiceCall | null = null
+  private generation = 0
+  private state = initialSeraState
+  private lastSpeech = 0
+  private timer: ReturnType<typeof setTimeout> | undefined
+
+  private createCall: CreateCall
+  private update: (state: SeraState) => void
+
+  constructor(createCall: CreateCall, update: (state: SeraState) => void) {
+    this.createCall = createCall
+    this.update = update
+  }
+
+  private publish(state: SeraState) {
+    this.state = state
+    this.update(state)
+  }
+
+  start(metadata: Metadata) {
+    if (this.state.status === "connecting" || this.state.status === "live") return
+    const generation = ++this.generation
+    const current = () => generation === this.generation
+    this.lastSpeech = 0
+    this.publish({ ...initialSeraState, status: "connecting" })
+    try {
+      const call = this.createCall({
+        agent_id: SERA_AGENT_ID,
+        agent_version: SERA_AGENT_VERSION,
+        metadata,
+        transcript: false,
+        audio: { emitRawAudioSamples: true },
+        hooks: {
+          onStatus: (status) => {
+            if (current() && status === "live") {
+              this.publish({ ...initialSeraState, status: "live" })
+              this.timer = setTimeout(() => this.stop("ended", "This voice session has reached its time limit. You can start a new one."), SERA_MAX_SESSION_MS)
+            }
+          },
+          onAudio: (samples) => {
+            if (!current() || this.state.status !== "live" || !samples.length) return
+            // Only derive activity; never save, replay, or transmit samples.
+            let sum = 0
+            for (const sample of samples) sum += sample * sample
+            const now = Date.now()
+            if (Math.sqrt(sum / samples.length) > 0.025) this.lastSpeech = now
+            const speaking = now - this.lastSpeech < 300
+            if (speaking !== this.state.speaking) this.publish({ ...this.state, speaking })
+          },
+          onEnd: () => { if (current()) this.stop("ended") },
+          onError: (error) => { if (current()) this.stop("error", safeError(error)) },
+        },
+      })
+      if (current()) this.call = call
+      else void call.end().catch(() => {})
+    } catch (error) {
+      if (current()) this.stop("error", safeError(error instanceof Error ? error : new Error()))
+    }
+  }
+
+  toggleMute() {
+    if (this.state.status !== "live" || !this.call) return
+    if (this.state.muted) this.call.unmute()
+    else this.call.mute()
+    this.publish({ ...this.state, muted: !this.state.muted })
+  }
+
+  end() { this.stop("ended") }
+  reset() { this.stop("idle") }
+
+  private stop(status: SeraState["status"], message?: string) {
+    ++this.generation
+    clearTimeout(this.timer)
+    this.timer = undefined
+    const call = this.call
+    this.call = null
+    if (call) void call.end().catch(() => {})
+    this.publish({ ...initialSeraState, status, message })
+  }
+}

@@ -159,7 +159,7 @@ const sections: readonly [LegalSection, ...LegalSection[]] = [
           or booking. You may stop the conversation at any time.
         </p>
         <p>
-          When Sera launches, it will use Retell AI with Zero Data Retention
+          Sera uses Retell AI with Zero Data Retention
           enabled for browser voice conversations. Retell temporarily processes
           conversation audio and speech-derived text to generate responses and
           deletes recordings, full transcripts and conversation logs after

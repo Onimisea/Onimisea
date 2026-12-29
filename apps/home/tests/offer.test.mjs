@@ -43,3 +43,21 @@ test("service copy consistently offers a 30-minute discovery call", () => {
     assert.doesNotMatch(copy, /20-minute (?:discovery )?call/, path)
   }
 })
+
+test("the service page lists the ongoing search optimisation deliverables", () => {
+  const page = source("../app/services/managed-ai-website/page.tsx")
+  assert.match(
+    page,
+    /technical SEO, on-page optimisation, local SEO, AI search optimisation and performance monitoring/i
+  )
+})
+
+test("service FAQs explain website ownership and management cancellation", () => {
+  const copy = source("../app/services/managed-ai-website/copy.ts")
+  assert.ok(copy.includes("What happens to my website if I cancel ongoing management?"))
+  assert.ok(copy.includes("You retain ownership of your website"))
+  assert.ok(copy.includes("hand over your website files and content"))
+  assert.ok(
+    copy.includes("Hosting and AI services can be transferred where supported or discontinued")
+  )
+})

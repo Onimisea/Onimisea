@@ -305,7 +305,7 @@ test("Ask Sera has a shareable explanation that is honest", async () => {
   const section = html.match(/<section[^>]+id="ask-sera".*?<\/section>/s)?.[0]
   assert.ok(section)
   for (const fact of [
-    /coming soon/,
+    /Select Ask Sera/,
     /browser voice assistant/,
     /30-minute call/,
   ])

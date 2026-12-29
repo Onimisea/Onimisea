@@ -131,3 +131,20 @@ the production secrets file or put a Supabase secret/service-role key in it.
 Create the Admin Worker from GitHub only once `main` contains `apps/admin`.
 After pushing to `main`, check both Workers Builds results on the GitHub commit
 and confirm the production hostnames serve their corresponding apps.
+
+### Sera browser voice
+
+All Ask Sera buttons open the single root-layout voice panel. The browser calls
+Retell using the domain-restricted public key in `apps/home/lib/sera-session.ts`
+and the tested, published agent version; no Retell private API key is shipped.
+The visitor must choose Continue before a call is created. The SDK transcript
+stream is disabled; only transient remote-audio level is used to indicate speech.
+Site attribution is limited to the source pathname and three validated UTM labels.
+
+Production uses the Retell public key restricted to `onimisea.com` and
+`www.onimisea.com` with fraud protection. The UI caps its own sessions at ten
+minutes; it is not a server-enforced abuse limit. Configure provider-side limits,
+reCAPTCHA credentials, and billing alerts before scaling traffic. Do not use the
+production key for localhost testing; configure a separate development key and
+agent if needed. To disable web calling in an emergency, revoke the dedicated
+website key in Retell and restore the previous Home Worker deployment.

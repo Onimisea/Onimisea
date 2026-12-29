@@ -105,7 +105,7 @@ export const startSteps = [
   {
     title: "Talk through where you’re losing work",
     description:
-      "Once Sera is ready, use Ask Sera to book a 30-minute call with Ahmed. We’ll look at how homeowners find you, which inquiries you want more of, and where people tend to drop off before they book.",
+      "Use Ask Sera to book a 30-minute call with Ahmed. We’ll look at how homeowners find you, which inquiries you want more of, and where people tend to drop off before they book.",
   },
   {
     title: "Know what you’re paying for",
@@ -208,6 +208,11 @@ export const faq = [
     question: "Who looks after the site when my business changes?",
     answer:
       "We do. Tell us when your hours, services, or coverage change, and we’ll help keep what homeowners see current. That gives your team one less thing to manage while you’re serving customers.",
+  },
+  {
+    question: "What happens to my website if I cancel ongoing management?",
+    answer:
+      "You retain ownership of your website. If you cancel ongoing management, we’ll hand over your website files and content. Hosting and AI services can be transferred where supported or discontinued, as agreed during the handover.",
   },
   {
     question: "How will I know if it’s bringing in work?",

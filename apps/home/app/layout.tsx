@@ -2,6 +2,7 @@ import "@workspace/ui/globals.css"
 import bodyFont from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url"
 import headingFont from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url"
 import { HomeFooter } from "@/components/footer/home-footer"
+import { SeraVoiceProvider } from "@/components/sera-voice"
 import { HomeHeader } from "@/components/header/home-header"
 import { JsonLd } from "@/components/json-ld"
 import { PageScrollTrail } from "@/components/page-scroll-trail"
@@ -33,9 +34,11 @@ export default function RootLayout({
     >
       <body className="@container flex min-h-svh flex-col bg-white">
         <JsonLd data={siteStructuredData} />
-        <HomeHeader />
-        <PageScrollTrail>{children}</PageScrollTrail>
-        <HomeFooter />
+        <SeraVoiceProvider>
+          <HomeHeader />
+          <PageScrollTrail>{children}</PageScrollTrail>
+          <HomeFooter />
+        </SeraVoiceProvider>
       </body>
     </html>
   )
