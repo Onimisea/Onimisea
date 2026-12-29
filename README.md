@@ -137,7 +137,7 @@ and confirm the production hostnames serve their corresponding apps.
 All Ask Sera buttons and the fixed voice launcher open the single non-modal root-layout voice panel. The browser calls
 Retell using the domain-restricted public key in `apps/home/lib/sera-session.ts`
 and the tested, published agent version; no Retell private API key is shipped.
-The collapsed launcher expands once per tab visit after five seconds and attempts a browser-synthesized welcome (subject to autoplay restrictions). The visitor must toggle Start voice before a call is created. Stop voice and closing the panel end the session. The SDK transcript
+The collapsed launcher expands once per tab visit after five seconds and never substitutes a browser-generated voice. The visitor must toggle Start voice before a call is created; Retell supplies Sera’s configured Cimo voice and welcome message. Stop voice and closing the panel end the session. The SDK transcript
 stream is disabled; only transient remote-audio level is used to indicate speech.
 Site attribution is limited to the source pathname and three validated UTM labels.
 

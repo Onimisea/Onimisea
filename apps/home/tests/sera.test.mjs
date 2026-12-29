@@ -95,47 +95,9 @@ test("welcome is delayed five seconds and remembered for the browser tab", async
   assert.equal(welcomeAlreadyShown({ getItem() { throw Error("blocked") } }), false)
 })
 
-test("spoken welcome requests no microphone and supports browser autoplay denial", async () => {
-  const { speakSeraWelcome, SERA_WELCOME_TEXT } = await import("../lib/sera-welcome.ts")
-  const states = []
-  let utterance, canceled = false
-  globalThis.window = {
-    speechSynthesis: { speak(value) { utterance = value }, cancel() { canceled = true } },
-    SpeechSynthesisUtterance: class {},
-  }
-  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
-  try {
-    const stop = speakSeraWelcome((status) => states.push(status))
-    assert.equal(utterance.text, SERA_WELCOME_TEXT)
-    assert.deepEqual(states, ["pending"])
-    utterance.onerror({ error: "not-allowed" })
-    assert.deepEqual(states, ["pending", "blocked"])
-    stop()
-    assert.equal(canceled, true)
-  } finally {
-    delete globalThis.window
-    delete globalThis.SpeechSynthesisUtterance
-  }
-})
-
-test("automatic welcome reports speech and stops on dismissal", async () => {
-  const { speakSeraWelcome } = await import("../lib/sera-welcome.ts")
-  const states = []
-  let utterance, canceled = false
-  globalThis.window = {
-    speechSynthesis: { speak(value) { utterance = value }, cancel() { canceled = true } },
-    SpeechSynthesisUtterance: class {},
-  }
-  globalThis.SpeechSynthesisUtterance = class {}
-  try {
-    const stop = speakSeraWelcome((status) => states.push(status))
-    utterance.onstart()
-    assert.equal(states.at(-1), "speaking")
-    stop()
-    assert.equal(canceled, true)
-    assert.equal(utterance.onend, null)
-  } finally {
-    delete globalThis.window
-    delete globalThis.SpeechSynthesisUtterance
-  }
+test("Sera never substitutes device speech for the configured Retell voice", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
+  assert.doesNotMatch(source, /speechSynthesis|SpeechSynthesisUtterance|SERA_WELCOME_TEXT|speakSeraWelcome/)
+  assert.match(source, /new RetellClient/)
 })
