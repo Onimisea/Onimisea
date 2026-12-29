@@ -127,7 +127,7 @@ test("the greeting is the captured audio asset, not a new Retell call", async ()
   assert.equal(status.at(-1), "idle")
 })
 
-test("blocked autoplay offers the same recording on user interaction", async () => {
+test("blocked autoplay retries the same recording on a permitted page gesture only", async () => {
   const { SeraWelcomePlayback } = await import("../lib/sera-welcome.ts")
   const status = []
   let attempts = 0
@@ -135,11 +135,36 @@ test("blocked autoplay offers the same recording on user interaction", async () 
     if (++attempts === 1) throw new DOMException("Autoplay blocked", "NotAllowedError")
   }, pause() {} }
   const welcome = new SeraWelcomePlayback(() => media, (s) => status.push(s))
+  await welcome.retryBlocked()
+  assert.equal(attempts, 0, "page interaction before five seconds must not play the greeting")
   await welcome.play()
   assert.equal(status.at(-1), "blocked")
-  await welcome.play()
+  await Promise.all([welcome.retryBlocked(), welcome.retryBlocked()])
   assert.equal(status.at(-1), "playing")
-  assert.equal(attempts, 2)
+  assert.equal(attempts, 2, "only one playback starts even if duplicate gesture events arrive")
+  welcome.ended()
+  await welcome.retryBlocked()
+  assert.equal(attempts, 2, "completed greetings must not replay")
+  welcome.stop()
+  await welcome.retryBlocked()
+  assert.equal(attempts, 2, "dismissal or a live call must prevent later playback")
+})
+
+test("only trusted pointer, touch and eligible keyboard activation events retry the greeting", async () => {
+  const { isWelcomeActivation } = await import("../lib/sera-welcome.ts")
+  const trusted = (type, more = {}) => ({ type, isTrusted: true, ...more })
+  assert.equal(isWelcomeActivation(trusted("pointerdown", { pointerType: "mouse", button: 0 })), true)
+  assert.equal(isWelcomeActivation(trusted("pointerup", { pointerType: "touch", button: 0 })), true)
+  assert.equal(isWelcomeActivation(trusted("touchend")), true)
+  assert.equal(isWelcomeActivation(trusted("keydown", { key: "Enter" })), true)
+  assert.equal(isWelcomeActivation(trusted("pointerdown", { pointerType: "touch", button: 0 })), false)
+  assert.equal(isWelcomeActivation(trusted("pointerdown", { pointerType: "mouse", button: 2 })), false)
+  assert.equal(isWelcomeActivation(trusted("pointerup", { pointerType: "mouse", button: 0 })), false)
+  assert.equal(isWelcomeActivation(trusted("mousemove")), false)
+  assert.equal(isWelcomeActivation(trusted("wheel")), false)
+  assert.equal(isWelcomeActivation(trusted("keydown", { key: "Escape" })), false)
+  assert.equal(isWelcomeActivation(trusted("keydown", { key: "x", metaKey: true })), false)
+  assert.equal(isWelcomeActivation({ type: "touchend", isTrusted: false }), false)
 })
 
 test("stopping the welcome cancels pending playback and ignores late results", async () => {
@@ -163,5 +188,8 @@ test("auto-open plays the recording without starting the live microphone session
   assert.match(timer, /welcome\.play\(\)/)
   assert.doesNotMatch(timer, /session\.start|getUserMedia|RetellClient/)
   assert.match(source, /preload="auto"/)
-  assert.match(source, /Hear Sera/)
+  assert.doesNotMatch(source, /Hear Sera|Volume2/)
+  assert.match(source, /welcome\.retryBlocked\(\)/)
+  assert.match(source, /event\.composedPath\(\)\.includes\(seraControls\.current\)/)
+  assert.match(source, /isWelcomeActivation\(event\)/)
 })

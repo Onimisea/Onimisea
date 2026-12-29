@@ -7,7 +7,9 @@ import {
   seraMetadata,
 } from "@/lib/sera-session"
 import {
+  SERA_WELCOME_ACTIVATION_EVENTS,
   SERA_WELCOME_AUDIO,
+  isWelcomeActivation,
   SERA_WELCOME_DELAY_MS,
   SeraWelcomePlayback,
   type SeraWelcomeStatus,
@@ -18,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { AudioLines, Mic, MicOff, Volume2, X } from "lucide-react"
+import { AudioLines, Mic, MicOff, X } from "lucide-react"
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { RetellClient } from "retell-client-js-sdk"
 
@@ -38,6 +40,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const [welcome] = useState(() => new SeraWelcomePlayback(() => welcomeAudio.current, setWelcomeStatus))
   const welcomeHandled = useRef(false)
   const focusOnOpen = useRef(false)
+  const seraControls = useRef<HTMLDivElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const voiceToggle = useRef<HTMLButtonElement>(null)
   const [session] = useState(() => new SeraSession(
@@ -76,10 +79,22 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     function onVisibilityChange() {
       if (document.visibilityState === "visible") maybeWelcome()
     }
+    function onPageActivation(event: Event) {
+      if (document.visibilityState !== "visible" || !isWelcomeActivation(event)) return
+      // The close/live-call controls retain priority over playback.
+      if (seraControls.current && event.composedPath().includes(seraControls.current)) return
+      void welcome.retryBlocked()
+    }
     document.addEventListener("visibilitychange", onVisibilityChange)
+    for (const type of SERA_WELCOME_ACTIVATION_EVENTS) {
+      document.addEventListener(type, onPageActivation, { capture: true, passive: true })
+    }
     return () => {
       window.clearTimeout(timeout)
       document.removeEventListener("visibilitychange", onVisibilityChange)
+      for (const type of SERA_WELCOME_ACTIVATION_EVENTS) {
+        document.removeEventListener(type, onPageActivation, { capture: true })
+      }
     }
   }, [welcome])
 
@@ -124,7 +139,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
     <SeraContext.Provider value={() => onOpenChange(true)}>
       {children}
       <audio ref={welcomeAudio} src={SERA_WELCOME_AUDIO} preload="auto" data-sera-welcome={welcomeStatus} onEnded={() => welcome.ended()} />
-      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div ref={seraControls} className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
         {isOpen && (
           <NonModalDialog
             id="sera-voice-dialog"
@@ -149,12 +164,6 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
               </div>
               <p role="status" className="text-sm text-cool-silver">{status}</p>
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
-              {(welcomeStatus === "blocked" || welcomeStatus === "unavailable") && !active && (
-                <Button variant="outline-brand" size="lg" className="min-h-11 w-full" onPress={() => { void welcome.play() }}>
-                  <Volume2 aria-hidden="true" />
-                  Hear Sera
-                </Button>
-              )}
               <Button
                 ref={voiceToggle}
                 variant={active ? "outline-brand" : "brand"}
