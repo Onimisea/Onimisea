@@ -137,8 +137,18 @@ and confirm the production hostnames serve their corresponding apps.
 All Ask Sera buttons and the fixed voice launcher open the single non-modal root-layout voice panel. The browser calls
 Retell using the domain-restricted public key in `apps/home/lib/sera-session.ts`
 and the tested, published agent version; no Retell private API key is shipped.
+<<<<<<< HEAD
 The collapsed launcher expands after five seconds on every newly loaded document (including a refresh in the same tab) and plays the captured Cimo welcome from the published V2 agent, “Hi, I’m Sera. What brings you here today?”, from `apps/home/public/audio/sera-cimo-welcome.wav`. Playback never activates the microphone or creates a Retell call. If the browser denies autoplay, it retries the same recording on the first permitted trusted page gesture, without adding a second playback button or activating the microphone. The five-second greeting cannot be guaranteed in browsers that do not allow audible autoplay before a user gesture. Starting a voice conversation stops the recording before Retell connects; closing the panel stops playback and prevents automatic reopening within the currently loaded document. The visitor must select Ready to talk before a live call is created. The published V3 Retell agent starts the live conversation with a follow-up question about managed services, products, engineering work, blog summaries or other interests, rather than repeating the website greeting. Stop voice and closing the panel end the session. The SDK transcript
 stream is disabled; transient remote-audio amplitudes drive the speech indicator and an expanding full-width waveform, with no audio samples retained by the visualizer. The same waveform follows the playback position of the public Cimo welcome recording without modifying browser playback. Reduced-motion mode shows a static indicator.
+=======
+The collapsed launcher expands once per tab visit after five seconds and never substitutes a browser-generated voice. The visitor must toggle Start voice before a call is created; Retell supplies Sera’s configured Cimo voice and welcome message. Stop voice and closing the panel end the session. The SDK transcript
+stream is disabled. The SDK's remote-track Web Audio `AnalyserNode` provides
+transient frequency and volume data for the audio visualiser, including the
+welcome message. The wave expands on the first audible greeting/response,
+rests during silence and listening, and contracts when the session ends. It
+never monitors microphone audio or retains waveform/PCM data. Reduced-motion
+users retain the compact icon and text status.
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
 Site attribution is limited to the source pathname and three validated UTM labels.
 
 Production uses the Retell public key restricted to `onimisea.com` and

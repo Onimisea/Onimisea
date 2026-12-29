@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import type { WebCallOptions } from "retell-client-js-sdk"
 import { QUIET_WAVEFORM, waveformLevels } from "./sera-waveform.ts"
+=======
+import type { AnalyzerComponent, WebCallOptions } from "retell-client-js-sdk"
+import { SeraSpectrum, SERA_SPEECH_THRESHOLD } from "./sera-spectrum.ts"
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
 
 export const SERA_AGENT_ID = "agent_7e5daac1cc7393d81baad413fd"
 // This is intentionally browser-visible, restricted in Retell to onimisea.com.
@@ -26,10 +31,12 @@ export type SeraState = {
   status: "idle" | "connecting" | "live" | "ended" | "error"
   muted: boolean
   speaking: boolean
+  waveformExpanded: boolean
   message?: string
 }
-export const initialSeraState: SeraState = { status: "idle", muted: false, speaking: false }
+export const initialSeraState: SeraState = { status: "idle", muted: false, speaking: false, waveformExpanded: false }
 type VoiceCall = {
+  analyzerComponent?: AnalyzerComponent
   end: () => Promise<void>
   mute: () => void
   unmute: () => void
@@ -49,16 +56,26 @@ export class SeraSession {
   private generation = 0
   private state = initialSeraState
   private lastSpeech = 0
+<<<<<<< HEAD
   private levels = QUIET_WAVEFORM
   private lastAudio = 0
+=======
+  private spectrum = new SeraSpectrum()
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
   private timer: ReturnType<typeof setTimeout> | undefined
 
   private createCall: CreateCall
   private update: (state: SeraState) => void
+  private updateWaveform: (levels: Float32Array) => void
 
-  constructor(createCall: CreateCall, update: (state: SeraState) => void) {
+  constructor(
+    createCall: CreateCall,
+    update: (state: SeraState) => void,
+    updateWaveform: (levels: Float32Array) => void = () => {}
+  ) {
     this.createCall = createCall
     this.update = update
+    this.updateWaveform = updateWaveform
   }
 
   private publish(state: SeraState) {
@@ -88,22 +105,37 @@ export class SeraSession {
         audio: { emitRawAudioSamples: true },
         hooks: {
           onStatus: (status) => {
-            if (current() && status === "live") {
-              this.publish({ ...initialSeraState, status: "live" })
+            if (current() && status === "live" && this.state.status === "connecting") {
+              this.publish({ ...this.state, status: "live" })
               this.timer = setTimeout(() => this.stop("ended", "This voice session has reached its time limit. You can start a new one."), SERA_MAX_SESSION_MS)
             }
           },
           onAudio: (samples) => {
+<<<<<<< HEAD
             if (!current() || this.state.status !== "live" || !samples.length) return
             // Derive activity and visual amplitudes; never save, replay, or transmit samples.
             this.levels = waveformLevels(samples)
             this.lastAudio = Date.now()
+=======
+            if (!current() || (this.state.status !== "live" && this.state.status !== "connecting") || !samples.length) return
+            // The SDK emits snapshots of its remote-track analyser. Derive display
+            // levels synchronously; never save, replay, or transmit samples.
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
             let sum = 0
             for (const sample of samples) sum += sample * sample
             const now = Date.now()
-            if (Math.sqrt(sum / samples.length) > 0.025) this.lastSpeech = now
+            const rms = Math.sqrt(sum / samples.length)
+            const hasVoice = rms >= SERA_SPEECH_THRESHOLD
+            if (hasVoice) this.lastSpeech = now
             const speaking = now - this.lastSpeech < 300
-            if (speaking !== this.state.speaking) this.publish({ ...this.state, speaking })
+            const levels = this.spectrum.read(this.call?.analyzerComponent?.analyser, rms)
+            // Expand on the first real voice frame, remain gently at rest during
+            // listening/pauses, and contract only when the conversation ends.
+            const waveformExpanded = this.state.waveformExpanded || (hasVoice && levels !== null)
+            if (waveformExpanded) this.updateWaveform(levels ?? this.spectrum.rest())
+            if (speaking !== this.state.speaking || waveformExpanded !== this.state.waveformExpanded) {
+              this.publish({ ...this.state, speaking, waveformExpanded })
+            }
           },
           onEnd: () => { if (current()) this.stop("ended") },
           onError: (error) => { if (current()) this.stop("error", safeError(error)) },
@@ -134,6 +166,7 @@ export class SeraSession {
     this.lastAudio = 0
     const call = this.call
     this.call = null
+    this.updateWaveform(this.spectrum.reset())
     if (call) void call.end().catch(() => {})
     this.publish({ ...initialSeraState, status, message })
   }

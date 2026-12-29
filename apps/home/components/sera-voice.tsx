@@ -6,6 +6,7 @@ import {
   SeraSession,
   seraMetadata,
 } from "@/lib/sera-session"
+import { SERA_WAVE_BAR_COUNT } from "@/lib/sera-spectrum"
 import {
   SERA_WELCOME_ACTIVATION_EVENTS,
   SERA_WELCOME_AUDIO,
@@ -46,9 +47,18 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
   const seraControls = useRef<HTMLDivElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const voiceToggle = useRef<HTMLButtonElement>(null)
+  const waveform = useRef<HTMLDivElement>(null)
   const [session] = useState(() => new SeraSession(
     (options) => new RetellClient({ key: SERA_PUBLIC_KEY }).createWebCall(options),
-    setState
+    setState,
+    (levels) => {
+      // One DOM update per bar on the SDK's audio frame, without React renders.
+      const bars = waveform.current?.children
+      if (!bars) return
+      for (let i = 0; i < bars.length; i++) {
+        (bars[i] as HTMLElement).style.setProperty("--sera-wave-level", String(levels[i]))
+      }
+    }
   ))
 
   useEffect(() => {
@@ -175,6 +185,7 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
               </Button>
             </DialogHeader>
             <div className="flex flex-col items-center gap-3">
+<<<<<<< HEAD
               <SeraWaveform
                 expanded={active || welcomeStatus === "playing"}
                 welcomePlaying={welcomeStatus === "playing"}
@@ -183,6 +194,31 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
                 welcomeSignal={welcomeSignal}
               />
               {status && <p role="status" className="text-sm text-cool-silver">{status}</p>}
+=======
+              <div className="flex h-16 w-full items-center justify-center" aria-hidden="true">
+                <div
+                  data-waveform-expanded={state.waveformExpanded}
+                  className={`relative grid h-16 ${state.waveformExpanded ? "w-full" : "w-16"} place-items-center overflow-hidden rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-in-out motion-reduce:w-16`}
+                >
+                  <AudioLines
+                    className={`absolute size-8 ${state.waveformExpanded ? "opacity-0" : "opacity-100"} motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:opacity-100`}
+                    strokeWidth={1.7}
+                  />
+                  <div
+                    ref={waveform}
+                    className={`absolute inset-x-3 inset-y-0 flex items-center justify-between gap-[3px] ${state.waveformExpanded ? "opacity-100" : "opacity-0"} motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:hidden`}
+                  >
+                    {Array.from({ length: SERA_WAVE_BAR_COUNT }, (_, index) => (
+                      <span
+                        key={index}
+                        className="h-10 min-w-0 max-w-1 flex-1 scale-y-[var(--sera-wave-level,0.0625)] rounded-full bg-current motion-safe:transition-transform motion-safe:duration-100 motion-safe:ease-out"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <p role="status" className="text-sm text-cool-silver">{status}</p>
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
               <Button
                 ref={voiceToggle}

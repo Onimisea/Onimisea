@@ -4,18 +4,20 @@ import { SeraSession, seraMetadata } from "../lib/sera-session.ts"
 
 function harness() {
   let hooks, stopped = 0, muted = false, starts = 0, config
-  const states = []
+  const states = [], waveforms = []
+  let call
   const controller = new SeraSession((options) => {
     starts++
     config = options
     hooks = options.hooks
-    return {
+    call = {
       end: async () => { stopped++; hooks.onEnd?.({}) },
       mute: () => { muted = true },
       unmute: () => { muted = false },
     }
-  }, (state) => states.push(state))
-  return { controller, states, get hooks() { return hooks }, get stopped() { return stopped },
+    return call
+  }, (state) => states.push(state), (frame) => waveforms.push([...frame]))
+  return { controller, states, waveforms, get call() { return call }, get hooks() { return hooks }, get stopped() { return stopped },
     get starts() { return starts }, get muted() { return muted }, get config() { return config } }
 }
 
@@ -84,9 +86,54 @@ test("speech activity is derived from transient audio samples, not a transcript"
   assert.equal(h.states.at(-1).speaking, false)
 })
 
+<<<<<<< HEAD
 test("welcome starts after five seconds on every document load, including reloads", async () => {
   const { readFile } = await import("node:fs/promises")
   const { SERA_WELCOME_DELAY_MS } = await import("../lib/sera-welcome.ts")
+=======
+test("the remote analyser drives the greeting and responses, rests while listening, and resets at end", async () => {
+  const { SERA_IDLE_BAR_LEVEL } = await import("../lib/sera-spectrum.ts")
+  const h = harness()
+  h.controller.start({})
+  const old = h.hooks
+  let reads = 0
+  h.call.analyzerComponent = { analyser: {
+    context: { sampleRate: 48_000 }, fftSize: 2048, frequencyBinCount: 1024,
+    getFloatFrequencyData(data) { reads++; data.fill(-22) },
+  } }
+  assert.equal(h.states.at(-1).waveformExpanded, false)
+  // Remote audio can arrive before the SDK reports the call as live.
+  h.hooks.onAudio(new Float32Array([0.16, -0.12]))
+  assert.equal(h.states.at(-1).waveformExpanded, true)
+  h.hooks.onStatus("live")
+  assert.equal(h.states.at(-1).waveformExpanded, true)
+  assert.ok(h.waveforms.at(-1).some(level => level > SERA_IDLE_BAR_LEVEL))
+  h.hooks.onAudio(new Float32Array([0, 0]))
+  assert.ok(h.waveforms.at(-1).every(level => level === SERA_IDLE_BAR_LEVEL))
+  assert.equal(h.states.at(-1).waveformExpanded, true)
+  h.hooks.onAudio(new Float32Array([0.1, -0.1]))
+  assert.equal(reads, 2)
+  h.controller.end()
+  assert.equal(h.states.at(-1).waveformExpanded, false)
+  assert.ok(h.waveforms.at(-1).every(level => level === SERA_IDLE_BAR_LEVEL))
+  const count = h.waveforms.length
+  old.onAudio(new Float32Array([0.6, 0.6]))
+  assert.equal(h.waveforms.length, count)
+})
+
+test("no remote analyser keeps the compact icon instead of simulating a spectrum", () => {
+  const h = harness()
+  h.controller.start({})
+  h.hooks.onStatus("live")
+  h.hooks.onAudio(new Float32Array([0.6, 0.3]))
+  assert.equal(h.states.at(-1).speaking, true)
+  assert.equal(h.states.at(-1).waveformExpanded, false)
+  h.controller.end()
+})
+
+test("welcome is delayed five seconds and remembered for the browser tab", async () => {
+  const { SERA_WELCOME_DELAY_MS, welcomeAlreadyShown, rememberWelcome } = await import("../lib/sera-welcome.ts")
+>>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
   assert.equal(SERA_WELCOME_DELAY_MS, 5000)
   const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
   // Never let a prior visit or reload's storage suppress a fresh page timer.
@@ -102,6 +149,10 @@ test("Sera never substitutes device speech for the configured Retell voice", asy
   const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
   assert.doesNotMatch(source, /speechSynthesis|SpeechSynthesisUtterance|SERA_WELCOME_TEXT|speakSeraWelcome/)
   assert.match(source, /new RetellClient/)
+  assert.doesNotMatch(source, /animate-pulse/)
+  assert.match(source, /--sera-wave-level/)
+  assert.match(source, /motion-reduce:hidden/)
+  assert.match(source, /h-16 w-full/)
 })
 
 test("the greeting is the captured audio asset, not a new Retell call", async () => {
