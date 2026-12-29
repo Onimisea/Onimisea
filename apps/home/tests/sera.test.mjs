@@ -4,7 +4,7 @@ import { SeraSession, seraMetadata } from "../lib/sera-session.ts"
 
 function harness() {
   let hooks, stopped = 0, muted = false, starts = 0, config
-  const states = [], waveforms = []
+  const states = []
   let call
   const controller = new SeraSession((options) => {
     starts++
@@ -16,8 +16,8 @@ function harness() {
       unmute: () => { muted = false },
     }
     return call
-  }, (state) => states.push(state), (frame) => waveforms.push([...frame]))
-  return { controller, states, waveforms, get call() { return call }, get hooks() { return hooks }, get stopped() { return stopped },
+  }, (state) => states.push(state))
+  return { controller, states, get call() { return call }, get hooks() { return hooks }, get stopped() { return stopped },
     get starts() { return starts }, get muted() { return muted }, get config() { return config } }
 }
 
@@ -86,11 +86,6 @@ test("speech activity is derived from transient audio samples, not a transcript"
   assert.equal(h.states.at(-1).speaking, false)
 })
 
-<<<<<<< HEAD
-test("welcome starts after five seconds on every document load, including reloads", async () => {
-  const { readFile } = await import("node:fs/promises")
-  const { SERA_WELCOME_DELAY_MS } = await import("../lib/sera-welcome.ts")
-=======
 test("the remote analyser drives the greeting and responses, rests while listening, and resets at end", async () => {
   const { SERA_IDLE_BAR_LEVEL } = await import("../lib/sera-spectrum.ts")
   const h = harness()
@@ -107,18 +102,17 @@ test("the remote analyser drives the greeting and responses, rests while listeni
   assert.equal(h.states.at(-1).waveformExpanded, true)
   h.hooks.onStatus("live")
   assert.equal(h.states.at(-1).waveformExpanded, true)
-  assert.ok(h.waveforms.at(-1).some(level => level > SERA_IDLE_BAR_LEVEL))
+  assert.ok(h.controller.readWaveform().some(level => level > SERA_IDLE_BAR_LEVEL))
   h.hooks.onAudio(new Float32Array([0, 0]))
-  assert.ok(h.waveforms.at(-1).every(level => level === SERA_IDLE_BAR_LEVEL))
+  assert.ok(h.controller.readWaveform().every(level => level === SERA_IDLE_BAR_LEVEL))
   assert.equal(h.states.at(-1).waveformExpanded, true)
   h.hooks.onAudio(new Float32Array([0.1, -0.1]))
   assert.equal(reads, 2)
   h.controller.end()
   assert.equal(h.states.at(-1).waveformExpanded, false)
-  assert.ok(h.waveforms.at(-1).every(level => level === SERA_IDLE_BAR_LEVEL))
-  const count = h.waveforms.length
+  assert.ok(h.controller.readWaveform().every(level => level === 0))
   old.onAudio(new Float32Array([0.6, 0.6]))
-  assert.equal(h.waveforms.length, count)
+  assert.ok(h.controller.readWaveform().every(level => level === 0))
 })
 
 test("no remote analyser keeps the compact icon instead of simulating a spectrum", () => {
@@ -131,9 +125,9 @@ test("no remote analyser keeps the compact icon instead of simulating a spectrum
   h.controller.end()
 })
 
-test("welcome is delayed five seconds and remembered for the browser tab", async () => {
-  const { SERA_WELCOME_DELAY_MS, welcomeAlreadyShown, rememberWelcome } = await import("../lib/sera-welcome.ts")
->>>>>>> 9924ddd (Visualise Sera's live remote voice spectrum)
+test("welcome starts after five seconds on every document load, including reloads", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const { SERA_WELCOME_DELAY_MS } = await import("../lib/sera-welcome.ts")
   assert.equal(SERA_WELCOME_DELAY_MS, 5000)
   const source = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
   // Never let a prior visit or reload's storage suppress a fresh page timer.
@@ -150,9 +144,9 @@ test("Sera never substitutes device speech for the configured Retell voice", asy
   assert.doesNotMatch(source, /speechSynthesis|SpeechSynthesisUtterance|SERA_WELCOME_TEXT|speakSeraWelcome/)
   assert.match(source, /new RetellClient/)
   assert.doesNotMatch(source, /animate-pulse/)
-  assert.match(source, /--sera-wave-level/)
-  assert.match(source, /motion-reduce:hidden/)
-  assert.match(source, /h-16 w-full/)
+  const visualizer = await readFile(new URL("../components/sera-waveform.tsx", import.meta.url), "utf8")
+  assert.match(visualizer, /motion-reduce:hidden/)
+  assert.match(visualizer, /motion-reduce:w-16/)
 })
 
 test("the greeting is the captured audio asset, not a new Retell call", async () => {
@@ -280,8 +274,13 @@ test("live waveform follows only current Retell remote audio and clears on silen
   h.controller.start({})
   const old = h.hooks
   const speech = new Float32Array(2048).fill(0.25)
+  const { SERA_IDLE_BAR_LEVEL } = await import("../lib/sera-spectrum.ts")
+  h.call.analyzerComponent = { analyser: {
+    context: { sampleRate: 48_000 }, fftSize: 2048, frequencyBinCount: 1024,
+    getFloatFrequencyData(data) { data.fill(-22) },
+  } }
   old.onAudio(speech)
-  assert.deepEqual(h.controller.readWaveform(), QUIET_WAVEFORM, "connecting audio is ignored")
+  assert.ok(h.controller.readWaveform().some(level => level > SERA_IDLE_BAR_LEVEL), "early remote audio is visualized")
   old.onStatus("live")
   old.onAudio(speech)
   assert.ok(h.controller.readWaveform().some((level) => level > 0))
@@ -289,7 +288,7 @@ test("live waveform follows only current Retell remote audio and clears on silen
   assert.ok(h.controller.readWaveform().some((level) => level > 0), "only derived levels are retained")
   assert.deepEqual(h.controller.readWaveform(Date.now() + 1000), QUIET_WAVEFORM, "stale audio settles")
   old.onAudio(speech)
-  assert.deepEqual(h.controller.readWaveform(), QUIET_WAVEFORM, "silence is not animated")
+  assert.ok(h.controller.readWaveform().every(level => level === SERA_IDLE_BAR_LEVEL), "silence is not animated")
   old.onAudio(new Float32Array(2048).fill(0.5))
   h.controller.end()
   assert.deepEqual(h.controller.readWaveform(), QUIET_WAVEFORM)
@@ -320,7 +319,7 @@ test("the icon expands to panel width and reacts to remote speech instead of a p
   const { readFile } = await import("node:fs/promises")
   const provider = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
   const visualizer = await readFile(new URL("../components/sera-waveform.tsx", import.meta.url), "utf8")
-  assert.match(provider, /expanded=\{active \|\| welcomeStatus === "playing"\}/)
+  assert.match(provider, /expanded=\{state\.waveformExpanded \|\| welcomeStatus === "playing"\}/)
   assert.doesNotMatch(provider, /animate-pulse/)
   assert.match(visualizer, /expanded \? "w-full" : "w-16"/)
   assert.match(visualizer, /session\.readWaveform\(/)

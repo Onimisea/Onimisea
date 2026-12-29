@@ -70,13 +70,13 @@ export function SeraWaveform({
       ref={meter}
       data-sera-waveform={expanded ? "expanded" : "idle"}
       aria-hidden="true"
-      className={`relative flex h-16 ${expanded ? "w-full" : "w-16"} shrink-0 items-center justify-center overflow-hidden rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out`}
+      className={`relative flex h-16 ${expanded ? "w-full" : "w-16"} shrink-0 items-center justify-center overflow-hidden rounded-full border border-solar-orange/40 bg-deep-navy-black text-solar-orange motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out motion-reduce:w-16`}
     >
       <AudioLines
         strokeWidth={1.7}
-        className={`absolute size-8 ${expanded ? "opacity-0" : "opacity-100"} motion-safe:transition-opacity motion-safe:duration-200`}
+        className={`absolute size-8 ${expanded ? "opacity-0" : "opacity-100"} motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:opacity-100`}
       />
-      <div className={`absolute inset-x-4 flex h-12 items-center justify-between gap-[2px] ${expanded ? "opacity-100" : "opacity-0"} motion-safe:transition-opacity motion-safe:duration-200`}>
+      <div className={`absolute inset-x-4 flex h-12 items-center justify-between gap-[2px] ${expanded ? "opacity-100" : "opacity-0"} motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:hidden`}>
         {Array.from({ length: SERA_WAVEFORM_BARS }, (_, index) => (
           <span
             key={index}

@@ -1,4 +1,6 @@
-export const SERA_WAVEFORM_BARS = 31
+import { SERA_WAVE_BAR_COUNT } from "./sera-spectrum.ts"
+
+export const SERA_WAVEFORM_BARS = SERA_WAVE_BAR_COUNT
 export const QUIET_WAVEFORM: readonly number[] = Object.freeze(Array<number>(SERA_WAVEFORM_BARS).fill(0))
 
 /** Convert a short time-domain window to independent, bounded RMS bar amplitudes.
