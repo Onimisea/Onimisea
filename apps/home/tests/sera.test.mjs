@@ -146,7 +146,7 @@ test("Sera never substitutes device speech for the configured Retell voice", asy
   assert.doesNotMatch(source, /animate-pulse/)
   const visualizer = await readFile(new URL("../components/sera-waveform.tsx", import.meta.url), "utf8")
   assert.match(visualizer, /motion-reduce:hidden/)
-  assert.match(visualizer, /motion-reduce:w-16/)
+  assert.match(visualizer, /motion-reduce:w-6/)
 })
 
 test("the greeting is the captured audio asset, not a new Retell call", async () => {
@@ -321,9 +321,21 @@ test("the icon expands to panel width and reacts to remote speech instead of a p
   const visualizer = await readFile(new URL("../components/sera-waveform.tsx", import.meta.url), "utf8")
   assert.match(provider, /expanded=\{state\.waveformExpanded \|\| welcomeStatus === "playing"\}/)
   assert.doesNotMatch(provider, /animate-pulse/)
-  assert.match(visualizer, /expanded \? "w-full" : "w-16"/)
+  assert.match(visualizer, /expanded \? "w-full" : "w-6"/)
   assert.match(visualizer, /session\.readWaveform\(/)
   assert.match(visualizer, /welcomeWaveformAtTime/)
   assert.match(visualizer, /prefers-reduced-motion/)
   assert.doesNotMatch(visualizer, /getUserMedia|AudioContext|Math\.random/)
+})
+
+
+test("Sera uses a half-width compact panel and short voice controls", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const provider = await readFile(new URL("../components/sera-voice.tsx", import.meta.url), "utf8")
+  const visualizer = await readFile(new URL("../components/sera-waveform.tsx", import.meta.url), "utf8")
+  assert.match(provider, /w-\[min\(9\.5rem,calc\(100vw-2rem\)\)\]/)
+  assert.match(provider, /gap-1 rounded-xl p-1\.5 px-2/)
+  assert.match(provider, /className="h-9 w-full gap-1 px-2 text-xs"/)
+  assert.match(visualizer, /relative flex h-6/)
+  assert.match(visualizer, /motion-reduce:w-6/)
 })

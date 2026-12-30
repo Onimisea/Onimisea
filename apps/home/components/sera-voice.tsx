@@ -166,15 +166,15 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
                 onOpenChange(false)
               }
             }}
-            className="w-[min(19rem,calc(100vw-2rem))] max-h-[calc(100dvh-7rem)] overflow-y-auto border-white/15 bg-midnight-navy text-white [--foreground:white] [--muted-foreground:var(--color-cool-silver)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
+            className="w-[min(9.5rem,calc(100vw-2rem))] max-h-[calc(100dvh-7rem)] gap-1 rounded-xl p-1.5 px-2 overflow-y-auto border-white/15 bg-midnight-navy text-white [--foreground:white] [--muted-foreground:var(--color-cool-silver)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
           >
-            <DialogHeader className="flex-row items-center justify-between">
-              <DialogTitle id="sera-voice-title" className="text-lg font-semibold">Ask Sera</DialogTitle>
-              <Button variant="ghost" size="icon-sm" aria-label="Close Ask Sera" onPress={() => onOpenChange(false)}>
-                <X aria-hidden="true" className="size-5" />
+            <DialogHeader className="flex-row items-center justify-between gap-1">
+              <DialogTitle id="sera-voice-title" className="text-sm font-semibold">Ask Sera</DialogTitle>
+              <Button variant="ghost" size="icon-xs" aria-label="Close Ask Sera" onPress={() => onOpenChange(false)}>
+                <X aria-hidden="true" className="size-4" />
               </Button>
             </DialogHeader>
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-1">
               <SeraWaveform
                 expanded={state.waveformExpanded || welcomeStatus === "playing"}
                 welcomePlaying={welcomeStatus === "playing"}
@@ -182,17 +182,17 @@ export function SeraVoiceProvider({ children }: { children: ReactNode }) {
                 welcomeAudio={welcomeAudio}
                 welcomeSignal={welcomeSignal}
               />
-              {status && <p role="status" className="text-sm text-cool-silver">{status}</p>}
+              {status && <p role="status" className="text-center text-xs leading-4 text-cool-silver">{status}</p>}
               {state.status === "error" && state.message && <p role="alert" className="text-center text-xs text-cool-silver">{state.message}</p>}
               <Button
                 ref={voiceToggle}
                 variant={active ? "outline-brand" : "brand"}
-                size="lg"
-                className="min-h-11 w-full"
+                size="sm"
+                className="h-9 w-full gap-1 px-2 text-xs"
                 aria-pressed={active}
                 onPress={() => active ? session.end() : start()}
               >
-                {active ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
+                {active ? <MicOff aria-hidden="true" className="size-3.5" /> : <Mic aria-hidden="true" className="size-3.5" />}
                 {active ? "Stop voice" : "Ready to talk"}
               </Button>
             </div>
